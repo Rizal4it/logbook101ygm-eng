@@ -8,27 +8,47 @@ Aplikasi ini dibuat untuk menggantikan logbook manual di Google Sheets yang sebe
 
 **Logbook**
 - Tambah, ubah, dan cari pekerjaan harian.
-- Field: tanggal, deskripsi pekerjaan, kategori, prioritas, status, shift, PIC, material digunakan, dan catatan.
-- Filter berdasarkan kategori dan status, serta pencarian berdasarkan pekerjaan, material, atau nama.
-- Export ke CSV.
+- Field: tanggal, kategori, maintenance (opsional), deskripsi pekerjaan, status, shift, PIC, material digunakan, dan catatan.
+- Filter berdasarkan kategori, status, shift, dan rentang tanggal, serta pencarian berdasarkan pekerjaan, material, maintenance, atau nama. Tombol Reset mengosongkan semua filter.
+- Kolom **Diisi Oleh** menampilkan siapa yang menginput tiap log. Nama diambil otomatis dari akun yang sedang login dan tidak bisa diubah, jadi semua orang bisa melihat siapa yang mengisi. Ini berbeda dari PIC, yaitu penanggung jawab pekerjaan yang dipilih di form.
+- Tombol **Export** menawarkan tiga format:
+  - **Excel (.xlsx) format template:** satu file untuk satu bulan, satu sheet untuk setiap hari ("1 Nov", "2", "3", dan seterusnya). Tiap sheet berisi blok per shift seperti logbook manual (judul, Name, SPV, Tools, Hand Over To, Shift, Kunci Operasional, Kebersihan, dan tabel No, ACTIVITY, FIELD, STATUS, MATERIAL USAGE, NOTES), lengkap dengan warna dan dropdown.
+  - **CSV format template:** tampilan yang sama untuk satu hari.
+  - **CSV tabel data:** satu baris per pekerjaan, mengikuti filter yang sedang aktif. Kolom PIC dan Diisi Oleh berisi nama, sama seperti di tabel.
+- Tombol **Refresh** di header memuat ulang data dari Spreadsheet tanpa logout. Log baru dari user lain diberi tanda BARU dan jumlahnya ditampilkan.
 
 **Status dan kategori**
 - Status: Done, Pending, In Progress, Not Started, Continue.
 - Shift: Morning, Middle, Evening, Night.
+- **Maintenance** adalah daftar objek yang dikerjakan (Air Conditioning, Lighting, Drainage, Shower, Swimming Pool, Jet Sprayer, Wall, HPL, Door, Rak). Semua user bisa menambah item baru lewat tombol Baru di form. Nama yang sudah ada, walau beda huruf besar-kecil atau spasi, tidak akan diduplikasi dan pengguna diberi tahu.
 - Kategori awal: Mekanikal, Elektrikal, Plumbing, Sipil, HVAC, Guest Comment. Admin bisa menambah, mengubah, dan menghapus kategori. Jika nama kategori diubah, semua log yang memakai kategori itu ikut diperbarui.
 
+**Serah terima shift**
+- Menu **Serah Terima Shift** berisi isian yang di logbook manual ada di bagian atas tiap shift: Name, SPV/Leader Incharge, Tools, Hand Over To, Kunci Operasional, dan Kebersihan. Satu kartu untuk setiap shift pada tanggal yang dipilih.
+- Data dipakai bersama semua akun. Setiap kolom disimpan sendiri-sendiri, jadi dua orang yang mengisi kolom berbeda pada shift yang sama tidak saling menimpa.
+- Perubahan akun lain tampil setelah tombol Refresh, atau otomatis tiap 30 detik selama menu ini terbuka.
+- Setiap kartu menampilkan siapa dan kapan terakhir mengubah isiannya.
+
 **Laporan**
-- Ringkasan per bulan dan per tahun: total log, persentase penyelesaian, jumlah belum selesai, kategori utama.
+- Tampilan bisa dipilih **per Bulan** (bulan dan tahun) atau **per Tahun** (satu tahun penuh). Daftar tahun diambil dari data log.
+- Ringkasan: total log, persentase penyelesaian, jumlah belum selesai, dan kategori utama pada periode terpilih.
+- Maintenance Trend (Top 10): peringkat objek maintenance yang paling sering dikerjakan pada periode terpilih.
 - Distribusi status, breakdown per kategori, kontribusi per user, dan tabel ringkasan bulanan.
 
 **Akun dan keamanan**
 - Login dengan User ID dan password, tidak peka huruf besar-kecil untuk User ID.
 - Semua akun bisa mengganti password sendiri.
+- Kolom password di halaman login dan di ganti password punya tombol mata untuk menampilkan atau menyembunyikan isinya.
 - Password disimpan sebagai hash, tidak pernah dikirim ke browser.
 - Hak akses dicek di server, bukan hanya di tampilan.
+- Sesi login berlaku per tab dan diperiksa ke server saat halaman dibuka. Menutup tab atau browser berarti harus login lagi, dan sesi dari versi lama tidak dipulihkan otomatis.
+- Form login mendukung pengisian otomatis dan pengelola password di browser.
 
 **Tampilan**
 - Di hape, tabel berubah menjadi kartu, form tampil sebagai panel dari bawah, dan tombol berukuran nyaman untuk jari.
+- Di hape, filter Kelola Logbook dilipat di balik tombol **Filter** (dengan badge jumlah filter aktif). Filter yang sedang dipakai tampil sebagai chip yang bisa dihapus satu per satu. Di layar besar, semua filter selalu tampil.
+- Jendela pop-up memakai elemen dialog bawaan browser, jadi tombol Esc, urutan fokus, dan pembaca layar didukung. Pesan di dalam pop-up (validasi, hasil aksi) tampil di dalam pop-up itu sendiri.
+- Tombol dan kolom isian berukuran minimal 44px di layar sentuh.
 - Di layar besar, lebar konten dibatasi dan ditengahkan.
 
 ## Teknologi
@@ -56,7 +76,11 @@ Sheet dibuat otomatis saat data pertama kali disimpan, tidak perlu setup manual.
 |---|---|
 | Users | UserID, Nama, Role, Departemen, Status, PasswordHash |
 | Categories | Kategori |
-| Logbook | ID, Tanggal, NamaPekerjaan, Kategori, Prioritas, UserID, Status, Catatan, Shift, Material |
+| Logbook | ID, Tanggal, Deskripsi Pekerjaan, Kategori, PIC, Status, Catatan, Shift, Material, Maintenance, Diisi Oleh |
+| Maintenance | Maintenance |
+| SerahTerimaShift | Kunci Data, Tanggal, Shift, Name, SPV/Leader Incharge, Tools, Hand Over To, Kunci Operasional, Kebersihan, Diubah Oleh, Diubah Pada |
+
+Kolom PIC dan Diisi Oleh di sheet Logbook berisi User ID (misalnya ROSID) karena User ID dipakai sebagai kunci tetap. Nama lengkap tampil di aplikasi dan pada file export CSV.
 
 ## Hak akses
 
@@ -70,9 +94,11 @@ Hanya role **Admin CE** yang dianggap admin. Role lain (Supervisor, Technician, 
 | Kelola kategori | Ya | Tidak |
 | Manajemen user (tambah, ubah, hapus) | Ya | Tidak |
 | Lihat laporan dan export CSV | Ya | Ya |
+| Tambah item Maintenance | Ya | Ya |
+| Mengisi serah terima shift | Ya | Ya |
 | Ganti password sendiri | Ya | Ya |
 
-Catatan: perubahan User dan Kategori dari akun biasa ditolak oleh server. Pembatasan hapus log saat ini baru diterapkan di tampilan.
+Catatan: perubahan User dan Kategori serta penghapusan log dari akun biasa ditolak oleh server, bukan hanya disembunyikan di tampilan.
 
 ## Instalasi
 
@@ -98,7 +124,7 @@ Jika skrip berdiri sendiri (tidak dibuat dari Google Sheet), spreadsheet bernama
 | `ASEP` | Supervisor | `user123` |
 | `ALIF`, `ANGGIT`, `ANJAS`, `ROSID`, `GALANG`, `RAKA` | Technician | `user123` |
 
-Akun `admin_ce` terpisah dari daftar user, sehingga tetap bisa dipakai walaupun akun lain sudah mengganti password. Daftar user di atas hanya otomatis dibuat pada spreadsheet yang masih kosong.
+Akun `admin_ce` terpisah dari daftar user, sehingga tetap bisa dipakai walaupun akun lain sudah mengganti password. Daftar user di atas hanya otomatis dibuat pada spreadsheet yang masih kosong. Untuk spreadsheet yang sudah terisi, buka editor Apps Script, pilih fungsi `tambahDataAwal`, lalu klik **Run**. Fungsi ini menambahkan user dan kategori awal yang belum ada tanpa menghapus data yang sudah ada.
 
 > **Penting:** semua pengguna wajib mengganti password default setelah login pertama lewat tombol ikon kunci di header. Password default juga terlihat di kode sumber, jadi sebaiknya repositori ini dibuat **private** jika dipakai untuk operasional.
 
@@ -107,6 +133,8 @@ Akun `admin_ce` terpisah dari daftar user, sehingga tetap bisa dipakai walaupun 
 - Login diverifikasi di server lewat fungsi `login()`. Browser tidak memegang password atau hash.
 - Password disimpan sebagai hash SHA-256 yang digabung dengan User ID.
 - Setelah login, server memberi token sesi yang berlaku 6 jam. Setiap penyimpanan data wajib menyertakan token.
+- Data Logbook dan Maintenance digabung di server berdasarkan ID dan nama. Jika tampilan seorang user belum di-refresh, data yang dimasukkan user lain tidak akan tertimpa. Hanya admin yang bisa menghapus log, dan hanya penghapusan yang eksplisit yang diproses.
+- Kolom Diisi Oleh dicatat oleh server dari sesi login saat log pertama kali disimpan. Nilainya tidak bisa diisi atau diubah dari browser, termasuk saat log diedit orang lain. Log lama sebelum fitur ini menampilkan tanda strip.
 - Jika sesi habis, aplikasi otomatis meminta login ulang.
 - Password `admin_ce` yang sudah diganti disimpan sebagai hash di Script Properties.
 
@@ -116,7 +144,9 @@ Jika ada pengguna lupa password, buka sheet **Users**, lalu kosongkan sel `Passw
 
 ## Keterbatasan yang diketahui
 
-- Pembatasan hapus log untuk akun biasa belum dikunci di server.
+- Data logbook dari user lain baru terlihat setelah tombol Refresh ditekan. Hanya menu Serah Terima Shift yang diperbarui otomatis.
+- Export Excel memuat library dari internet (jsDelivr, cadangan cdnjs) saat pertama dipakai, jadi butuh koneksi.
+- Item Maintenance hanya bisa ditambah lewat aplikasi. Untuk mengganti nama atau menghapus, edit langsung di sheet Maintenance (log lama tidak ikut berubah).
 - Password awal `admin123` tertulis di `Code.gs` (konstanta `DEFAULT_ADMIN_PASSWORD`) sampai admin menggantinya.
 - Setiap penyimpanan menulis ulang seluruh sheet, jadi kinerja menurun jika data sudah sangat besar.
 - Belum ada form serah terima shift (Hand Over To, SPV In Charge, Tools, Kunci Operasional, Kebersihan) seperti di logbook manual.
