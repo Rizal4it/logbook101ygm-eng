@@ -358,6 +358,9 @@
                                     <label for="reportYear" class="block text-[10px] text-slate-300 uppercase font-semibold mb-1">Tahun</label>
                                     <select id="reportYear" onchange="renderSummaryReport()" class="w-full bg-slate-800 text-white border border-slate-700 rounded-lg text-xs py-1.5 px-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
                                 </div>
+                                <button type="button" onclick="downloadReportSummaryCsv()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-file-arrow-down"></i><span>Download Report</span>
+                                </button>
                             </div>
                         </div>
 
@@ -401,14 +404,34 @@
                             </div>
                         </div>
 
-                        <div class="bg-white border border-slate-200 p-4 md:p-5 rounded-xl space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                                    <i class="fa-solid fa-screwdriver-wrench text-indigo-600"></i> Maintenance Trend
-                                </h4>
-                                <span class="text-[10px] text-slate-400 font-semibold uppercase">Top 10</span>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+                            <div class="bg-white border border-slate-200 p-4 md:p-5 rounded-xl space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                                        <i class="fa-solid fa-bed text-blue-600"></i> Status per Room
+                                    </h4>
+                                    <span class="text-[10px] text-slate-400 font-semibold uppercase">Kamar</span>
+                                </div>
+                                <div id="reportRoomStatus" class="space-y-2.5 text-[11px] md:text-xs max-h-64 overflow-y-auto custom-scrollbar pr-1"></div>
                             </div>
-                            <div id="reportMaintenanceTrend" class="space-y-2.5 text-[11px] md:text-xs"></div>
+                            <div class="bg-white border border-slate-200 p-4 md:p-5 rounded-xl space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                                        <i class="fa-solid fa-building text-rose-600"></i> Status per Public Area (PA)
+                                    </h4>
+                                    <span class="text-[10px] text-slate-400 font-semibold uppercase">Genset, Lobby, dll</span>
+                                </div>
+                                <div id="reportPaStatus" class="space-y-2.5 text-[11px] md:text-xs max-h-64 overflow-y-auto custom-scrollbar pr-1"></div>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 md:p-5 rounded-xl space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                                        <i class="fa-solid fa-screwdriver-wrench text-indigo-600"></i> Maintenance Trend
+                                    </h4>
+                                    <span class="text-[10px] text-slate-400 font-semibold uppercase">Top 10</span>
+                                </div>
+                                <div id="reportMaintenanceTrend" class="space-y-2.5 text-[11px] md:text-xs"></div>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
@@ -519,28 +542,46 @@
                             <select id="itemCategory" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none"></select>
                         </div>
                     </div>
-
+                    
                     <!-- Info otomatis dari Serah Terima Shift -->
                     <div id="itemShiftOfficerInfo" class="bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
                         <span class="font-semibold text-slate-700"><i class="fa-solid fa-people-arrows text-blue-600 mr-1.5"></i>Petugas sesuai Serah Terima Shift:</span>
                         <span id="itemShiftOfficerText" class="text-slate-600">-</span>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Maintenance <span class="text-slate-400 font-normal">(opsional)</span></label>
-                        <div class="flex gap-2">
-                            <select id="itemMaintenance" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none"></select>
-                            <button type="button" onclick="showMaintenanceAdd()" title="Tambah maintenance baru" class="shrink-0 px-3 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i><span class="hidden sm:inline">Baru</span>
-                            </button>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Lokasi</label>
+                            <select id="itemLocationType" onchange="handleLocationTypeChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="">- Pilih Tipe -</option>
+                                <option value="Room">Room (Kamar)</option>
+                                <option value="PA">PA (Public Area)</option>
+                            </select>
                         </div>
-                        <div id="maintenanceAddRow" class="hidden mt-2 gap-2">
-                            <input type="text" id="newMaintenanceInput" maxlength="40" placeholder="Nama baru, mis: Kitchen Hood"
-                                onkeydown="if(event.key==='Enter'){event.preventDefault();addMaintenance();}"
-                                class="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
-                            <button type="button" onclick="addMaintenance()" class="shrink-0 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Tambah</button>
+                        <div>
+                            <label id="itemLocationLabel" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Kamar / Nama PA</label>
+                            <input type="text" id="itemLocation" list="locationPresetList" maxlength="60" placeholder="Pilih tipe dulu..."
+                                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                            <datalist id="locationPresetList"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Maintenance <span class="text-slate-400 font-normal">(opsional)</span></label>
+                            <div class="flex gap-2">
+                                <select id="itemMaintenance" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                                <button type="button" onclick="showMaintenanceAdd()" title="Tambah maintenance baru" class="shrink-0 px-3 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i><span class="hidden sm:inline">Baru</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
+
+                    <div id="maintenanceAddRow" class="hidden gap-2">
+                        <input type="text" id="newMaintenanceInput" maxlength="40" placeholder="Nama baru, mis: Kitchen Hood"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();addMaintenance();}"
+                            class="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button type="button" onclick="addMaintenance()" class="shrink-0 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Tambah</button>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Pekerjaan</label>
                         <input type="text" id="itemName" required placeholder="Mis: Ganti adaptor" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
@@ -821,12 +862,71 @@
         let logPageSize = 30;
         let logVisibleCount = 30;
 
+        const DEFAULT_PA_UNITS = ['Genset', 'Pool', 'GWT', 'STP', 'Lobby', 'Restoran', 'Rooftop', 'Koridor'];
+
+        function detectLocationType(item) {
+            if (item && (item.locationType === 'Room' || item.locationType === 'PA')) return item.locationType;
+            const loc = String((item && item.location) || '').trim();
+            if (!loc) return '';
+            const isPaPreset = DEFAULT_PA_UNITS.some(p => p.toLowerCase() === loc.toLowerCase());
+            if (isPaPreset) return 'PA';
+            if (/^\d+$/.test(loc) || /^room\b/i.test(loc)) return 'Room';
+            return 'PA';
+        }
+
+        function getLocationSuggestionsByType(type) {
+            const seen = new Set();
+            const list = [];
+            const pushVal = v => {
+                const clean = String(v || '').replace(/\s+/g, ' ').trim();
+                if (!clean) return;
+                const key = clean.toLowerCase();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    list.push(clean);
+                }
+            };
+            if (type === 'PA') {
+                DEFAULT_PA_UNITS.forEach(pushVal);
+            }
+            (logbook || []).forEach(item => {
+                if (!item.location) return;
+                if (detectLocationType(item) === type) pushVal(item.location);
+            });
+            return list;
+        }
+
+        function handleLocationTypeChange(presetValue) {
+            const typeEl = document.getElementById('itemLocationType');
+            const lblEl = document.getElementById('itemLocationLabel');
+            const inpEl = document.getElementById('itemLocation');
+            const dlEl = document.getElementById('locationPresetList');
+            if (!typeEl || !inpEl || !dlEl) return;
+
+            const type = typeEl.value;
+            if (type === 'Room') {
+                if (lblEl) lblEl.textContent = 'Nomor Kamar';
+                inpEl.placeholder = 'Ketik nomor kamar, mis: 5004';
+                dlEl.innerHTML = getLocationSuggestionsByType('Room').map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+            } else if (type === 'PA') {
+                if (lblEl) lblEl.textContent = 'Area Public Area (PA)';
+                inpEl.placeholder = 'Pilih atau ketik area PA (Genset, Lobby...)';
+                dlEl.innerHTML = getLocationSuggestionsByType('PA').map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+            } else {
+                if (lblEl) lblEl.textContent = 'Nomor Kamar / Nama PA';
+                inpEl.placeholder = 'Pilih tipe dulu...';
+                dlEl.innerHTML = '';
+            }
+            if (typeof presetValue === 'string') inpEl.value = presetValue;
+        }
+
         function normalizeLogbook(list) {
             const legacy = { 'Completed': 'Done' };
             return (list || []).map(i => {
                 const row = Object.assign({}, i, {
                     status: legacy[i.status] || i.status || 'Pending',
                     shift: i.shift || 'Morning Shift',
+                    location: i.location || '',
                     material: i.material || '',
                     maintenance: i.maintenance || '',
                     createdBy: i.createdBy || ''
@@ -2322,6 +2422,8 @@
                     document.getElementById('itemShift').value = item.shift || 'Morning Shift';
                     document.getElementById('itemMaterial').value = item.material || '';
                     document.getElementById('itemCategory').value = item.category;
+                    document.getElementById('itemLocationType').value = detectLocationType(item);
+                    handleLocationTypeChange(item.location || '');
                     if (item.maintenance && !maintenanceItems.some(m => normKey(m) === normKey(item.maintenance))) {
                         maintenanceItems.push(item.maintenance);
                         dirtyMeta.maintenance = true;
@@ -2338,6 +2440,8 @@
                 document.getElementById('itemId').value = '';
                 document.getElementById('itemDate').value = todayLocal();
                 document.getElementById('itemShift').value = 'Morning Shift';
+                document.getElementById('itemLocationType').value = '';
+                handleLocationTypeChange('');
             }
             hideMaintenanceAdd();
             syncShiftOfficerPreview();
@@ -2353,10 +2457,14 @@
             const shiftRec = shiftReports.find(r => r.key === `${dateVal}|${shiftVal}`);
             const derivedPic = (shiftRec && shiftRec.name) ? shiftRec.name : (prevItem ? (prevItem.userId || '') : '');
 
+            const locVal = document.getElementById('itemLocation').value.replace(/\s+/g, ' ').trim();
+            const locTypeVal = document.getElementById('itemLocationType').value || (locVal ? detectLocationType({ location: locVal }) : '');
             const newItem = {
                 id: id || newLogId(),
                 date: dateVal,
                 shift: shiftVal,
+                location: locVal,
+                locationType: locTypeVal,
                 material: document.getElementById('itemMaterial').value.trim(),
                 category: document.getElementById('itemCategory').value,
                 maintenance: document.getElementById('itemMaintenance').value,
@@ -2606,13 +2714,53 @@
 
             const total = filteredData.length;
             const completed = filteredData.filter(i => i.status === 'Done').length;
+            const inProg = filteredData.filter(i => i.status === 'In Progress').length;
+            const contCount = filteredData.filter(i => i.status === 'Continue').length;
+            const belumJalan = filteredData.filter(i => i.status === 'Pending' || i.status === 'Not Started').length;
             const pending = filteredData.filter(i => i.status !== 'Done').length;
             const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
 
             document.getElementById('reportTotalCount').innerText = total;
             document.getElementById('reportCompletionRate').innerText = `${rate}%`;
-            document.getElementById('reportSubtextCompleted').innerText = `${completed} Selesai`;
-            document.getElementById('reportPendingCount').innerText = pending;
+            document.getElementById('reportSubtextCompleted').innerText = `${completed} Done • ${inProg} In Progress • ${contCount} Continue`;
+            document.getElementById('reportPendingCount').innerText = belumJalan;
+
+            const roomMap = {};
+            const paMap = {};
+            filteredData.forEach(i => {
+                const keyLoc = (i.location || '').trim();
+                if (!keyLoc) return;
+                const t = detectLocationType(i);
+                const target = t === 'Room' ? roomMap : paMap;
+                if (!target[keyLoc]) target[keyLoc] = { total: 0, inProg: 0, cont: 0, belum: 0, done: 0 };
+                target[keyLoc].total++;
+                if (i.status === 'Done') target[keyLoc].done++;
+                else if (i.status === 'In Progress') target[keyLoc].inProg++;
+                else if (i.status === 'Continue') target[keyLoc].cont++;
+                else target[keyLoc].belum++;
+            });
+
+            const renderLocCards = (mapObj, emptyText) => {
+                const entries = Object.entries(mapObj).sort((a, b) => b[1].total - a[1].total);
+                if (!entries.length) return `<p class="text-slate-400 italic">${emptyText}</p>`;
+                return entries.map(([loc, st]) => `
+                    <div class="p-2.5 rounded-lg border border-slate-100 bg-slate-50/70">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-slate-700">${escapeHtml(loc)}</span>
+                            <span class="font-bold text-slate-800">Total: ${st.total}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                            <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">In Progress: ${st.inProg}</span>
+                            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">Continue: ${st.cont}</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Pending/Not Started: ${st.belum}</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Done: ${st.done}</span>
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            document.getElementById('reportRoomStatus').innerHTML = renderLocCards(roomMap, 'Belum ada data Room pada periode ini.');
+            document.getElementById('reportPaStatus').innerHTML = renderLocCards(paMap, 'Belum ada data Public Area (PA) pada periode ini.');
 
             const catMap = {};
             filteredData.forEach(i => { catMap[i.category] = (catMap[i.category] || 0) + 1; });
@@ -2726,6 +2874,51 @@
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast(`Berhasil mendownload CSV (${rows.length} baris)`, "success");
+        }
+      function downloadReportSummaryCsv() {
+            const selectedMonth = document.getElementById('reportMonth').value;
+            const selectedYear = document.getElementById('reportYear').value;
+            const byMonth = reportMode === 'month';
+
+            const filteredData = logbook.filter(item => {
+                if (!item.date) return false;
+                const [year, month] = item.date.split('-');
+                return year === selectedYear && (!byMonth || month === selectedMonth);
+            });
+
+            if (filteredData.length === 0) {
+                showToast('Tidak ada data report pada periode ini untuk di-download.', 'error');
+                return;
+            }
+
+            const q = v => {
+                let t = String(v === null || v === undefined ? '' : v).replace(/\r?\n/g, ' ');
+                if (/^[=+\-@]/.test(t)) t = "'" + t;
+                return '"' + t.replace(/"/g, '""') + '"';
+            };
+
+            const header = ['Tanggal', 'Shift', 'Kategori', 'Lokasi / Room', 'Maintenance', 'Deskripsi Pekerjaan', 'Status', 'Material', 'Catatan'];
+            const lines = [header.join(',')];
+            filteredData.forEach(r => {
+                lines.push([
+                    q(r.date), q(r.shift), q(r.category), q(r.location || ''),
+                    q(r.maintenance || ''), q(r.itemName), q(r.status),
+                    q(r.material || ''), q(r.remarks || '')
+                ].join(','));
+            });
+
+            const csv = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const labelPeriod = byMonth ? `${selectedYear}-${selectedMonth}` : `${selectedYear}`;
+            a.href = url;
+            a.download = `Report_Logbook_${labelPeriod}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`Report (${filteredData.length} data) berhasil di-download.`, 'success');
         }
     </script>
 </body>

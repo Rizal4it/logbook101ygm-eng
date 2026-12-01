@@ -12,7 +12,7 @@ const TABLES = {
   categories:  { sheet: 'Categories', headers: ['Kategori'] },
   users:       { sheet: 'Users',      headers: ['UserID', 'Nama', 'Role', 'StatusKaryawan', 'Departemen', 'Status', 'PasswordHash'],
                  labels: { StatusKaryawan: 'Status Karyawan' } },
-  logbook:     { sheet: 'Logbook',    headers: ['ID', 'Tanggal', 'NamaPekerjaan', 'Kategori', 'UserID', 'Status', 'Catatan', 'Shift', 'Material', 'Maintenance', 'DiisiOleh'],
+  logbook:     { sheet: 'Logbook',    headers: ['ID', 'Tanggal', 'NamaPekerjaan', 'Kategori', 'Lokasi', 'UserID', 'Status', 'Catatan', 'Shift', 'Material', 'Maintenance', 'DiisiOleh'],
                  labels: { NamaPekerjaan: 'Deskripsi Pekerjaan', UserID: 'PIC', DiisiOleh: 'Diisi Oleh' } },
   maintenance: { sheet: 'Maintenance', headers: ['Maintenance'] },
   shifts:      { sheet: 'SerahTerimaShift',
@@ -191,11 +191,13 @@ function loadAll() {
       id = 'LOG-' + ym + '-M' + (idx + 1) + '-' + Utilities.getUuid().slice(0, 4).toUpperCase();
       assignedManualId = true;
     }
+    
     return {
       id: id,
       date: r.Tanggal,
       itemName: r.NamaPekerjaan,
       category: r.Kategori,
+      location: r.Lokasi || '',
       userId: r.UserID,
       status: r.Status,
       remarks: r.Catatan,
@@ -204,6 +206,7 @@ function loadAll() {
       maintenance: r.Maintenance,
       createdBy: r.DiisiOleh
     };
+
   }).filter(function (x) { return !!x.id; });
 
   if (assignedManualId) {
@@ -243,7 +246,7 @@ function normKey_(text) {
 }
 
 function logRow_(l) {
-  return [l.id, l.date, l.itemName, l.category, l.userId, l.status,
+  return [l.id, l.date, l.itemName, l.category, l.location || '', l.userId, l.status,
           l.remarks || '', l.shift || '', l.material || '', l.maintenance || '', l.createdBy || ''].map(function (v) {
     return v === null || v === undefined ? '' : String(v);
   });

@@ -2,10 +2,10 @@
 
 Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah waktu permintaan perubahan diajukan.
 
-
-| Versi | Tanggal| Ringkasan |
-|---|---|---|---|
-| v1.7.0 | 2026-11-30 | Pemisahan Status Karyawan & Akun, Pengelompokan Shift & Warna Pembeda, Dropdown List per Tanggal di Kelola Logbook |
+| Versi | Tanggal | Ringkasan |
+|---|---|---|
+| v1.8.0 | 2026-12-01 | Pemisahan tipe lokasi Room & Public Area (PA), rekap status Room vs PA di Report, dan unduhan CSV laporan |
+| v1.7.0 | 2026-12-01 | Pemisahan Status Karyawan & Akun, Pengelompokan Shift & Warna Pembeda, Dropdown List per Tanggal di Kelola Logbook |
 | v1.6.0 | 2026-11-30 | Login tidak masuk otomatis, menu Serah Terima Shift, export format template Excel dan CSV |
 | v1.5.7 | 2026-11-27 | Judul kolom PIC dan Diisi Oleh di sheet Logbook, judul kartu Report |
 | v1.5.6 | 2026-11-27 | Tombol mata password, Report per bulan atau per tahun, User ID tak peka huruf besar-kecil |
@@ -20,16 +20,21 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 | v1.3.0 | 2026-11-08 | Penyesuaian dengan logbook manual |
 | v1.2.0 | 2026-11-08 | Perbaikan akses akun biasa, login server, ganti password |
 | v1.1.0 | 2026-11-08 | Admin bisa mengubah dan menambah kategori |
-| v1.0.0 | - | - | Versi awal (dasar kode yang diunggah) |
+| v1.0.0 | - | Versi awal (dasar kode yang diunggah) |
 
 ---
+
+## v1.8.0 (2026-12-01)
+
+- Pemisahan tipe lokasi Room & Public Area (PA): Menambahkan pilihan tipe lokasi (**Room** vs **PA**) di form logbook dengan saran lokasi dinamis (nomor kamar untuk Room; area seperti Genset, Pool, GWT, STP, Lobby, Restoran, Rooftop, Koridor untuk PA).
+- Rekap status per Room & Public Area di Report: Memisahkan rekapitulasi status pekerjaan pada menu *Report* ke bagian **Status per Room** dan **Status per Public Area (PA)**.
+- Unduhan CSV laporan: Mengaktifkan tombol *Download Report* pada menu *Report* untuk mengunduh data logbook sesuai periode bulan atau tahun yang dipilih.
 
 ## v1.7.0 (2026-12-01)
 
 - Pemisahan Status Karyawan & Status Akun: Memisahkan status kepegawaian (Staff, Casual, Daily worker, Training) dari kolom Role ke field/kolom tersendiri (Status Karyawan), memperjelas label Status Akun (Aktif / Non-Aktif), serta menyinkronkan penyimpanan dan pembacaannya pada sheet Users di Code.gs.
 - Pengelompokan & Dropdown List per Tanggal di Kelola Logbook: Mengelompokkan daftar logbook per tanggal dengan header tanggal yang dapat dibuka-tutup (expand/collapse) pada tampilan tabel maupun kartu HP, lengkap dengan jumlah log dan ringkasan shift per tanggal sambil mempertahankan warna pembeda tiap shift.
 - Pengelompokan Shift & Warna Pembeda: Menambahkan pembeda visual warna per shift pada tampilan logbook agar lebih mudah dipindai.
-
 
 ## v1.6.0
 
@@ -57,8 +62,6 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 - Library Excel (ExcelJS 4.4.0) dimuat dari internet hanya saat export Excel dipakai pertama kali: jsDelivr dulu, lalu cdnjs sebagai cadangan.
 - Dialog export dan pesan galatnya mengikuti pola dialog bawaan browser.
 
----
-
 ## v1.5.7
 
 **Tanggal:** 2026-11-27 **Jam:** __:__ WIB
@@ -67,8 +70,6 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 - Sheet lama dengan judul lama tetap terbaca. Judulnya dirapikan otomatis pada penyimpanan berikutnya.
 - Judul kartu di Report diganti dari "Kontribusi Aktivitas per User ID" menjadi "Kontribusi Aktivitas per PIC".
 - File export CSV tidak berubah: kolom PIC dan Diisi Oleh berisi nama, bukan User ID.
-
----
 
 ## v1.5.6
 
@@ -91,8 +92,6 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 - Rincian kategori dan Maintenance Trend (Top 10) diuji untuk kedua mode, termasuk periode tanpa data dan lebih dari 10 item Maintenance.
 - Nama kategori dan nama user di laporan kini di-escape.
 
----
-
 ## v1.5.5
 
 **Tanggal:** 2026-11-27 **Jam:** __:__ WIB
@@ -101,8 +100,6 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 - Kolom `Prioritas` dihapus dari sheet Logbook. Sheet lama dirapikan otomatis pada penyimpanan berikutnya, dan nilai prioritas lama ikut terhapus.
 - `Code.gs` kini membaca kolom berdasarkan nama di baris judul, bukan urutan. Sheet lama yang masih memiliki kolom `Prioritas` tetap terbaca benar dan tidak ada data yang bergeser.
 - Data lama yang masih membawa prioritas dibersihkan saat dimuat.
-
----
 
 ## v1.5.4
 
@@ -134,16 +131,12 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 - Header dan footer memperhitungkan area aman layar (notch dan bilah gestur). Judul "Log Book ENG" di header disembunyikan di layar sempit agar tiga tombol berukuran penuh muat.
 - Belum diverifikasi langsung di perangkat, jadi perlu dicek setelah deploy.
 
----
-
 ## v1.5.3
 
 **Tanggal:** 2026-11-16 **Jam:** __:__ WIB
 
 - Nilai prioritas diganti dari Tinggi, Sedang, Rendah menjadi **High, Medium, Low** di form, tabel, kartu, laporan, dan data contoh.
 - Data lama otomatis diterjemahkan saat dimuat. Nilai di spreadsheet ikut berubah pada penyimpanan berikutnya.
-
----
 
 ## v1.5.2
 
@@ -161,8 +154,6 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 - Baris tombol (Kategori, Tambah Item, Export) disusun ulang agar tombol Export tidak keluar dari layar.
 - Perubahan tampilan di atas belum diverifikasi langsung di perangkat, jadi perlu dicek setelah deploy.
 
----
-
 ## v1.5.1
 
 **Tanggal:** 2026-11-16 **Jam:** __:__ WIB
@@ -172,8 +163,6 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 - PIC tetap ada sebagai penanggung jawab pekerjaan dan bisa berbeda dari yang mengisi. Di kartu hape, nama PIC diberi label agar tidak tertukar.
 - Pencarian dan export CSV ikut mencakup Diisi Oleh. CSV mendapat kolom baru "Diisi Oleh".
 - Kolom `DiisiOleh` ditambahkan di ujung sheet Logbook secara otomatis. Log lama menampilkan tanda strip karena pengisinya tidak tercatat.
-
----
 
 ## v1.5.0
 
@@ -199,16 +188,12 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 - Tanggal default form memakai jam perangkat, bukan UTC. Sebelumnya log yang dibuat sebelum pukul 07.00 WIB tercatat satu hari lebih awal.
 - Export CSV tidak lagi terpotong jika ada tanda `#` di teks, memakai BOM UTF-8 agar terbaca benar di Excel, dan sel yang diawali `=`, `+`, `-`, atau `@` diamankan dari pembacaan sebagai rumus.
 
----
-
 ## v1.4.1
 
 **Tanggal:** 2026-11-08 **Jam:** __:__ WIB
 
 - Ditambahkan fungsi `tambahDataAwal()` di `Code.gs`. Fungsi ini menambahkan user awal (TOTOK, ASEP, dan enam Technician) serta enam kategori awal yang belum ada di spreadsheet yang sudah terisi, tanpa menghapus atau menimpa data yang ada.
 - Latar belakang: data awal di `Index.html` hanya dipakai saat spreadsheet masih kosong, sehingga spreadsheet lama tetap menampilkan user dan kategori contoh.
-
----
 
 ## v1.4.0
 
@@ -236,8 +221,6 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 ### Lainnya
 - Ditambahkan tulisan **"Dibuat oleh Haffian - IT Training tahun 2026"** di halaman login dan footer aplikasi.
 - Meta viewport mendukung area aman layar (`viewport-fit=cover`) di `Index.html` dan `Code.gs`.
-
----
 
 ## v1.3.0
 
@@ -270,8 +253,6 @@ Aplikasi disesuaikan dengan logbook manual (Google Sheets) yang sebelumnya dipak
 - Tombol Edit dan Hapus di tabel selalu terlihat di layar sentuh.
 - Ditambahkan role **Supervisor**.
 
----
-
 ## v1.2.0
 
 **Tanggal:** 2026-11-08 **Jam:** __:__ WIB
@@ -292,8 +273,6 @@ Aplikasi disesuaikan dengan logbook manual (Google Sheets) yang sebelumnya dipak
 - Password admin yang sudah diganti disimpan di Script Properties.
 - Fungsi `logout()` menghapus sesi di server.
 
----
-
 ## v1.1.0
 
 **Tanggal:** 2026-11-08 **Jam:** __:__ WIB
@@ -307,8 +286,6 @@ Aplikasi disesuaikan dengan logbook manual (Google Sheets) yang sebelumnya dipak
 
 ### Halaman login
 - Placeholder dan teks petunjuk `admin_ce` dihapus.
-
----
 
 ## v1.0.0
 
