@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Log Book ENG GAS App</title>
+    <title>Engineering Department LogBook — 1O1 Style Yogyakarta Malioboro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -14,25 +14,20 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         html { -webkit-text-size-adjust: 100%; }
-        /* Tinggi layar dinamis di hape (address bar tidak memotong tampilan) */
-        @supports (height: 100dvh) { body { height: 100dvh !important; } }
+        @supports (height: 100dvh) { body { min-height: 100dvh; } }
         @media (max-width: 767px) {
-            /* 16px mencegah iOS/Android otomatis zoom saat kolom diketuk */
             input:not([type="checkbox"]), select, textarea { font-size: 16px !important; }
         }
 
-        /* Ukuran area sentuh: minimal 24px (mouse) dan 44px (layar sentuh) */
         :root { --target-size: 24px; }
         @media (pointer: coarse) { :root { --target-size: 44px; } }
         :where(button, select, textarea, input:not([type="checkbox"], [type="radio"])) {
             min-block-size: var(--target-size);
             min-inline-size: var(--target-size);
         }
-        /* Kontrol kecil (chip): tampilan tetap ringkas, area sentuh diperluas lewat pseudo-element */
         .hit-ext { position: relative; min-block-size: 0; min-inline-size: 0; }
         .hit-ext::after { content: ""; position: absolute; inset: -8px; }
 
-        /* Dialog bawaan browser: tampil sebagai panel dari bawah di hape, di tengah di layar besar */
         dialog.app-dialog {
             padding: 0; border: 0; background: transparent; color: inherit;
             width: 100%; max-height: 100dvh; margin: auto auto 0; overflow: visible;
@@ -46,7 +41,7 @@
         dialog.app-dialog:modal { overscroll-behavior: contain; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-screen overflow-hidden flex flex-col">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
     <!-- Toast Notification -->
     <div id="toast" role="status" aria-live="polite" aria-atomic="true" class="fixed top-4 right-4 left-4 md:left-auto z-[9999] transform transition-all duration-300 translate-x-full opacity-0 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white">
         <i id="toastIcon" class="fa-solid fa-circle-info"></i>
@@ -54,57 +49,59 @@
     </div>
 
     <!-- LOGIN SCREEN -->
-    <div id="loginScreen" class="flex-1 flex justify-center overflow-y-auto bg-gradient-to-br from-slate-800 to-slate-900 p-4 relative z-40 h-full w-full fixed inset-0">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden my-auto">
-            <div class="bg-blue-600 px-6 py-8 text-center">
-                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
-                    <i class="fa-solid fa-book-journal-whills text-3xl text-blue-600"></i>
-                </div>
-                <h2 class="text-2xl font-bold text-white">Logbook Portal</h2>
-                <p class="text-blue-100 text-sm mt-1">Sistem Manajemen & Pelaporan (GAS)</p>
-            </div>
-            <form onsubmit="handleLogin(event)" class="p-6 md:p-8 space-y-6">
-                <div>
-                    <label for="loginUserId" class="block text-sm font-semibold text-slate-700 mb-1">User ID</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-user absolute left-3 top-3 text-slate-400"></i>
-                        <input type="text" id="loginUserId" name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Masukkan User ID"
-                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none">
+    <div id="loginScreen" class="flex-1 flex flex-col justify-between bg-gradient-to-br from-slate-800 to-slate-900 p-4">
+        <div class="my-auto flex justify-center w-full py-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+                <div class="bg-blue-600 px-6 py-8 text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                        <i class="fa-solid fa-book-journal-whills text-3xl text-blue-600"></i>
                     </div>
+                    <h1 class="text-xl md:text-2xl font-bold text-white leading-snug">Engineering Department Log Book</h1>
+                    <p class="text-blue-100 text-sm font-medium mt-1">1O1 Style Yogyakarta Malioboro</p>
                 </div>
-                <div>
-                    <label for="loginPassword" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400"></i>
-                        <input type="password" id="loginPassword" name="password" required autocomplete="current-password" enterkeyhint="go" placeholder="••••••••"
-                            class="w-full pl-10 pr-12 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none">
-                        <button type="button" data-pw-toggle="loginPassword" aria-label="Tampilkan password" aria-pressed="false" onclick="togglePassword('loginPassword', this)"
-                            class="absolute right-0 top-0 h-full w-11 flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-r-lg">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
+                <form onsubmit="handleLogin(event)" class="p-6 md:p-8 space-y-6">
+                    <div>
+                        <label for="loginUserId" class="block text-sm font-semibold text-slate-700 mb-1">User ID</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3 top-3 text-slate-400"></i>
+                            <input type="text" id="loginUserId" name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Masukkan User ID"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none">
+                        </div>
                     </div>
-                </div>
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md transition transform active:scale-95">
-                    Masuk ke Sistem <i class="fa-solid fa-arrow-right-to-bracket ml-2"></i>
-                </button>
+                    <div>
+                        <label for="loginPassword" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400"></i>
+                            <input type="password" id="loginPassword" name="password" required autocomplete="current-password" enterkeyhint="go" placeholder="••••••••"
+                                class="w-full pl-10 pr-12 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none">
+                            <button type="button" data-pw-toggle="loginPassword" aria-label="Tampilkan password" aria-pressed="false" onclick="togglePassword('loginPassword', this)"
+                                class="absolute right-0 top-0 h-full w-11 flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-r-lg">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md transition transform active:scale-95">
+                        Masuk ke Sistem <i class="fa-solid fa-arrow-right-to-bracket ml-2"></i>
+                    </button>
                 </form>
-            <div class="px-6 pb-5 -mt-2 text-center">
-                <p class="text-[11px] text-slate-400">Dibuat oleh Haffian - IT Training tahun 2026</p>
             </div>
         </div>
+        <footer class="pt-2 pb-1 text-center">
+            <p class="text-[11px] text-slate-300">&copy; 2026 Haffian Naufal Afrizal - IT Training</p>
+        </footer>
     </div>
 
     <!-- MAIN APP SCREEN -->
-    <div id="mainApp" class="hidden h-full flex-col w-full overflow-hidden">
+    <div id="mainApp" class="hidden flex-1 flex-col w-full">
         <!-- Top Navbar -->
         <header class="bg-white border-b border-slate-200 px-3 md:px-6 py-3 flex justify-between items-center gap-2 shrink-0 shadow-sm" style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px));">
             <div class="flex items-center gap-2 md:gap-3 min-w-0">
                 <div class="bg-blue-600 text-white p-1.5 md:p-2 rounded-lg shrink-0">
                     <i class="fa-solid fa-book-journal-whills text-lg"></i>
                 </div>
-                <div class="min-w-0 hidden sm:block">
-                    <h1 class="text-sm md:text-base font-bold text-slate-800 leading-tight truncate">Log Book Departemen Engineering</h1>
-                    <p class="text-[11px] text-slate-500 font-medium hidden sm:block">1O1 Style Yogyakarta Malioboro</p>
+                <div class="min-w-0">
+                    <h1 class="text-xs sm:text-sm md:text-base font-bold text-slate-800 leading-tight truncate">Engineering Department Log Book</h1>
+                    <p class="text-[10px] md:text-[11px] text-slate-500 font-medium truncate">1O1 Style Yogyakarta Malioboro</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 md:gap-4 shrink-0">
@@ -130,8 +127,8 @@
         </header>
 
         <!-- Main Workspace -->
-        <main class="flex-1 overflow-hidden bg-slate-100 p-2 md:p-4">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 h-full flex flex-col overflow-hidden max-w-[1600px] mx-auto w-full">
+        <main class="flex-1 bg-slate-100 p-2 md:p-4 flex flex-col">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex-1 flex flex-col max-w-[1600px] mx-auto w-full">
                 <!-- Navigation Tabs -->
                 <div class="border-b border-slate-200 bg-slate-50/50 px-2 md:px-4 pt-2 md:pt-3 flex flex-col md:flex-row gap-1 md:gap-2 md:justify-between md:items-center shrink-0">
                     <div class="flex gap-1 md:gap-2 overflow-x-auto custom-scrollbar">
@@ -157,7 +154,7 @@
                         </button>
                     </div>
 
-                    <!-- Right Side Actions (Dynamic per tab) -->
+                    <!-- Right Side Actions -->
                     <div id="tabActionsLogbook" class="py-2 md:py-0 md:pb-2 flex items-center gap-2 w-full min-w-0 md:w-auto md:shrink-0">
                         <button id="btnManageCategory" onclick="openCategoryModal()" 
                             class="shrink-0 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3 py-2.5 md:py-2 rounded-lg transition flex items-center gap-1 md:gap-1.5 whitespace-nowrap">
@@ -186,7 +183,7 @@
                 </div>
 
                 <!-- View Container -->
-                <div class="flex-1 overflow-y-auto custom-scrollbar relative">
+                <div class="flex-1 relative">
                     
                     <!-- VIEW 1: LOGBOOK -->
                     <div id="viewLogbook" class="p-3 md:p-4 space-y-4">
@@ -205,11 +202,9 @@
                                 </button>
                             </div>
 
-                            <!-- Ringkasan filter aktif (hape) -->
                             <div id="filterChips" class="md:hidden flex flex-wrap gap-1.5"></div>
 
-                            <!-- Panel filter: dilipat di hape, selalu tampil di layar md ke atas -->
-                            <div id="filterPanel" class="hidden md:grid grid grid-cols-2 md:grid-cols-3 lg:flex lg:flex-wrap lg:items-end gap-2">
+                            <div id="filterPanel" class="hidden md:grid grid-cols-2 md:grid-cols-3 lg:flex lg:flex-wrap lg:items-end gap-2">
                                 <div>
                                     <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-0.5">Kategori</label>
                                     <select id="filterCategory" onchange="filterLogbook()" class="bg-white border border-slate-300 rounded-lg text-xs py-1.5 px-3 focus:ring-2 focus:ring-blue-500 focus:outline-none w-full min-w-0 lg:w-auto">
@@ -252,8 +247,8 @@
                         </div>
                         <p id="logCount" class="text-[11px] text-slate-500 px-1"></p>
 
-                        <!-- Tabel (layar md ke atas) -->
-                        <div class="hidden md:block bg-white border border-slate-200 rounded-lg overflow-x-auto shadow-sm" tabindex="0" role="region" aria-label="Tabel logbook">
+                        <!-- Tabel (desktop/tablet) -->
+                        <div id="logbookTableWrap" class="hidden md:block bg-white border border-slate-200 rounded-lg overflow-x-auto shadow-sm" tabindex="0" role="region" aria-label="Tabel logbook">
                             <table class="w-full text-left text-xs whitespace-nowrap min-w-[1100px]">
                                 <thead class="bg-slate-100 text-slate-600 uppercase font-bold tracking-wider">
                                     <tr>
@@ -262,20 +257,26 @@
                                         <th class="px-4 py-3">Kategori</th>
                                         <th class="px-4 py-3">Maintenance</th>
                                         <th class="px-4 py-3">Shift</th>
-                                        <th class="px-4 py-3">PIC</th>
+                                        <th class="px-4 py-3">Petugas Shift (Name &amp; SPV)</th>
                                         <th class="px-4 py-3">Diisi Oleh</th>
                                         <th class="px-4 py-3">Status</th>
                                         <th class="px-4 py-3 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="logbookTableBody" class="divide-y divide-slate-100">
-                                    <!-- Rendered dynamically -->
-                                </tbody>
+                                <tbody id="logbookTableBody"></tbody>
                             </table>
                         </div>
 
-                        <!-- Kartu (hape) -->
-                        <div id="logbookCards" class="md:hidden space-y-2.5"></div>
+                        <!-- Kartu (HP) -->
+                        <div id="logbookCards" class="md:hidden space-y-3"></div>
+
+                        <!-- Pagination control -->
+                        <div id="logbookPagination" class="hidden flex items-center justify-between pt-2 px-1">
+                            <span id="logbookPageInfo" class="text-[11px] text-slate-500"></span>
+                            <button type="button" id="btnLoadMoreLogs" onclick="loadMoreLogs()" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg transition">
+                                Muat Lebih Banyak
+                            </button>
+                        </div>
 
                         <div id="emptyLogbook" class="hidden text-center py-10 bg-white border border-slate-200 rounded-lg">
                             <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
@@ -295,9 +296,11 @@
                                 </div>
                             </div>
                             <button type="button" onclick="shiftToday()" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-xs font-semibold rounded-lg px-3 py-2 transition">Hari ini</button>
-                            <p class="text-[11px] text-slate-500 flex-1 min-w-[14rem]">Isian serah terima dipakai bersama semua akun. Perubahan dari akun lain tampil setelah Refresh, atau otomatis tiap 30 detik selama menu ini terbuka.</p>
+                            <p class="text-[11px] text-slate-500 flex-1 min-w-[14rem]">Bisa pilih dari saran daftar atau ketik nama bebas jika tidak ada di daftar. Perubahan otomatis tersimpan &amp; sinkron tiap 30 detik.</p>
                         </div>
                         <div id="shiftCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+                        <datalist id="dlShiftActiveUsers"></datalist>
+                        <datalist id="dlShiftSpvUsers"></datalist>
                         <datalist id="dlTools"><option value="Complete"></option><option value="Incomplete"></option></datalist>
                         <datalist id="dlKeys"><option value="Ada"></option><option value="Tidak ada"></option></datalist>
                         <datalist id="dlClean"><option value="Clean"></option><option value="Not clean"></option></datalist>
@@ -306,7 +309,7 @@
                     <!-- VIEW 2: USERS -->
                     <div id="viewUsers" class="p-3 md:p-4 hidden space-y-4">
                         <div class="hidden md:block bg-white border border-slate-200 rounded-lg overflow-x-auto shadow-sm" tabindex="0" role="region" aria-label="Tabel user">
-                            <table class="w-full text-left text-xs whitespace-nowrap min-w-[700px]">
+                            <table class="w-full text-left text-xs whitespace-nowrap min-w-[760px]">
                                 <thead class="bg-indigo-50 text-indigo-800 uppercase font-bold tracking-wider border-b border-indigo-100">
                                     <tr>
                                         <th class="px-4 py-3">User ID</th>
@@ -317,9 +320,7 @@
                                         <th class="px-4 py-3 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="usersTableBody" class="divide-y divide-slate-100">
-                                    <!-- Rendered dynamically -->
-                                </tbody>
+                                <tbody id="usersTableBody" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                         <div id="usersCards" class="md:hidden space-y-2.5"></div>
@@ -327,12 +328,11 @@
 
                     <!-- VIEW 3: REPORT -->
                     <div id="viewReport" class="p-3 md:p-5 hidden space-y-4 md:space-y-6">
-                        <!-- Report Filter Bar -->
                         <div class="bg-slate-900 text-white p-4 rounded-xl shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                             <div>
                                 <h3 class="font-bold text-sm md:text-base flex items-center gap-2">
                                     <i class="fa-solid fa-chart-line text-blue-400"></i>
-                                    <span>Laporan & Analisa Logbook</span>
+                                    <span>Laporan &amp; Analisa Logbook</span>
                                 </h3>
                                 <p class="text-[11px] text-slate-400 mt-0.5">Pilih ringkasan per bulan atau per tahun.</p>
                             </div>
@@ -348,18 +348,10 @@
                                 <div id="reportMonthWrap" class="flex-1 md:flex-none">
                                     <label for="reportMonth" class="block text-[10px] text-slate-300 uppercase font-semibold mb-1">Bulan</label>
                                     <select id="reportMonth" onchange="renderSummaryReport()" class="w-full bg-slate-800 text-white border border-slate-700 rounded-lg text-xs py-1.5 px-3 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                        <option value="01">Januari</option>
-                                        <option value="02">Februari</option>
-                                        <option value="03">Maret</option>
-                                        <option value="04">April</option>
-                                        <option value="05">Mei</option>
-                                        <option value="06">Juni</option>
-                                        <option value="07">Juli</option>
-                                        <option value="08">Agustus</option>
-                                        <option value="09">September</option>
-                                        <option value="10">Oktober</option>
-                                        <option value="11">November</option>
-                                        <option value="12">Desember</option>
+                                        <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+                                        <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+                                        <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+                                        <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
                                     </select>
                                 </div>
                                 <div class="flex-1 md:flex-none">
@@ -371,12 +363,11 @@
 
                         <p id="reportPeriodLabel" class="text-xs font-semibold text-slate-600 px-1" aria-live="polite"></p>
 
-                        <!-- Highlight Cards -->
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                             <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 p-3 md:p-4 rounded-xl">
                                 <p class="text-[10px] md:text-xs font-semibold text-blue-700 uppercase">Total Log</p>
                                 <h4 id="reportTotalCount" class="text-2xl md:text-3xl font-extrabold text-blue-900 mt-1">0</h4>
-                                <p id="reportSubtextTotal" class="text-[10px] md:text-[11px] text-blue-600 mt-1">Item Tercatat</p>
+                                <p class="text-[10px] md:text-[11px] text-blue-600 mt-1">Item Tercatat</p>
                             </div>
                             <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 p-3 md:p-4 rounded-xl">
                                 <p class="text-[10px] md:text-xs font-semibold text-emerald-700 uppercase">Penyelesaian</p>
@@ -395,7 +386,6 @@
                             </div>
                         </div>
 
-                        <!-- Breakdown Grid -->
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                             <div class="bg-white border border-slate-200 p-4 md:p-5 rounded-xl space-y-4">
                                 <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider flex items-center gap-2">
@@ -411,7 +401,6 @@
                             </div>
                         </div>
 
-                        <!-- Maintenance Trend -->
                         <div class="bg-white border border-slate-200 p-4 md:p-5 rounded-xl space-y-4">
                             <div class="flex items-center justify-between">
                                 <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider flex items-center gap-2">
@@ -422,11 +411,10 @@
                             <div id="reportMaintenanceTrend" class="space-y-2.5 text-[11px] md:text-xs"></div>
                         </div>
 
-                        <!-- User ID Contribution & Monthly Table -->
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                             <div class="bg-white border border-slate-200 p-4 md:p-5 rounded-xl space-y-4">
                                 <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                                    <i class="fa-solid fa-users text-emerald-600"></i> Kontribusi Aktivitas per PIC
+                                    <i class="fa-solid fa-users text-emerald-600"></i> Kontribusi Aktivitas per Petugas Shift
                                 </h4>
                                 <div id="reportUserBreakdown" class="space-y-3 text-[11px] md:text-xs"></div>
                             </div>
@@ -453,8 +441,10 @@
                 </div>
             </div>
         </main>
-        <footer class="shrink-0 py-2 text-center bg-white border-t border-slate-200" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
-            <p class="text-[10px] text-slate-400">Dibuat oleh Haffian - IT Training tahun 2026</p>
+
+        <!-- Footer non-sticky di bawah konten -->
+        <footer class="shrink-0 py-3 px-4 text-center">
+            <p class="text-[11px] text-slate-500">&copy; 2026 Haffian Naufal Afrizal - IT Training</p>
         </footer>
     </div>
 
@@ -464,11 +454,11 @@
     <dialog id="categoryModal" aria-labelledby="categoryModalTitle" class="app-dialog max-w-none md:max-w-md">
         <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-xl w-full max-w-md max-h-[92dvh] overflow-y-auto border border-slate-100">
             <div class="bg-indigo-950 px-5 py-4 text-white flex justify-between items-center">
-                <h1 id="categoryModalTitle" class="font-bold text-sm flex items-center gap-2">
+                <h2 id="categoryModalTitle" class="font-bold text-sm flex items-center gap-2">
                     <i class="fa-solid fa-tags text-indigo-400"></i>
                     <span>Kelola Kategori (Admin CE)</span>
-                </h1>
-                <button type="button" aria-label="Tutup" onclick="closeCategoryModal()" class="text-slate-400 hover:text-white transition">
+                </h2>
+                <button type="button" aria-label="Tutup" onclick="requestCloseDialog('categoryModal')" class="text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -487,7 +477,7 @@
                 </div>
             </div>
             <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 text-right">
-                <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg hover:bg-slate-900 transition">
+                <button type="button" onclick="requestCloseDialog('categoryModal')" class="px-4 py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg hover:bg-slate-900 transition">
                     Tutup
                 </button>
             </div>
@@ -498,11 +488,11 @@
     <dialog id="itemModal" aria-labelledby="itemModalTitle" class="app-dialog max-w-none md:max-w-2xl">
         <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[92dvh]">
             <div class="bg-blue-600 px-5 py-4 text-white flex justify-between items-center shrink-0">
-                <h1 id="itemModalTitle" class="font-bold text-sm flex items-center gap-2">
+                <h2 id="itemModalTitle" class="font-bold text-sm flex items-center gap-2">
                     <i class="fa-solid fa-file-pen text-blue-200"></i>
                     <span>Tambah Log Baru</span>
-                </h1>
-                <button type="button" aria-label="Tutup" onclick="closeItemModal()" class="text-blue-200 hover:text-white transition">
+                </h2>
+                <button type="button" aria-label="Tutup" onclick="requestCloseDialog('itemModal')" class="text-blue-200 hover:text-white transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -510,16 +500,32 @@
             <div class="p-5 overflow-y-auto custom-scrollbar">
                 <form id="itemForm" onsubmit="saveItem(event)" class="space-y-4">
                     <input type="hidden" id="itemId">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
-                            <input type="date" id="itemDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                            <input type="date" id="itemDate" required onchange="syncShiftOfficerPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Shift</label>
+                            <select id="itemShift" required onchange="syncShiftOfficerPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="Morning Shift">Morning Shift</option>
+                                <option value="Middle Shift">Middle Shift</option>
+                                <option value="Evening Shift">Evening Shift</option>
+                                <option value="Night Shift">Night Shift</option>
+                            </select>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
                             <select id="itemCategory" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none"></select>
                         </div>
                     </div>
+
+                    <!-- Info otomatis dari Serah Terima Shift -->
+                    <div id="itemShiftOfficerInfo" class="bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-semibold text-slate-700"><i class="fa-solid fa-people-arrows text-blue-600 mr-1.5"></i>Petugas sesuai Serah Terima Shift:</span>
+                        <span id="itemShiftOfficerText" class="text-slate-600">-</span>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Maintenance <span class="text-slate-400 font-normal">(opsional)</span></label>
                         <div class="flex gap-2">
@@ -551,21 +557,6 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Shift</label>
-                            <select id="itemShift" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
-                                <option value="Morning Shift">Morning Shift</option>
-                                <option value="Middle Shift">Middle Shift</option>
-                                <option value="Evening Shift">Evening Shift</option>
-                                <option value="Night Shift">Night Shift</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">PIC / Penanggung Jawab</label>
-                            <select id="itemUserId" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none"></select>
-                        </div>
-                        <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Material Digunakan</label>
                             <input type="text" id="itemMaterial" placeholder="Mis: soda ash 2kg, kaporit 2kg" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
@@ -576,7 +567,7 @@
                             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                     </div>
                     <div class="flex justify-end gap-2 pt-2 pb-1 border-t border-slate-100 sticky bottom-0 bg-white">
-                        <button type="button" onclick="closeItemModal()" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
+                        <button type="button" onclick="requestCloseDialog('itemModal')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
                         <button type="submit" class="px-5 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition shadow-sm">Simpan Data</button>
                     </div>
                 </form>
@@ -588,11 +579,11 @@
     <dialog id="userModal" aria-labelledby="userModalTitle" class="app-dialog max-w-none md:max-w-md">
         <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-xl w-full max-w-md max-h-[92dvh] overflow-y-auto">
             <div class="bg-indigo-600 px-5 py-4 text-white flex justify-between items-center">
-                <h1 id="userModalTitle" class="font-bold text-sm flex items-center gap-2">
+                <h2 id="userModalTitle" class="font-bold text-sm flex items-center gap-2">
                     <i class="fa-solid fa-user-plus text-indigo-200"></i>
                     <span>Tambah User Baru</span>
-                </h1>
-                <button type="button" aria-label="Tutup" onclick="closeUserModal()" class="text-indigo-200 hover:text-white transition">
+                </h2>
+                <button type="button" aria-label="Tutup" onclick="requestCloseDialog('userModal')" class="text-indigo-200 hover:text-white transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -610,7 +601,7 @@
                         <input type="text" id="formUserName" required placeholder="Nama karyawan..."
                             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Role</label>
                             <select id="formUserRole" required
@@ -623,7 +614,17 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status Karyawan</label>
+                            <select id="formUserEmpStatus" required
+                                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="Staff">Staff</option>
+                                <option value="Casual">Casual</option>
+                                <option value="Daily worker">Daily worker</option>
+                                <option value="Training">Training</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status Akun</label>
                             <select id="formUserStatus" required
                                 class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
                                 <option value="Aktif">Aktif</option>
@@ -631,8 +632,22 @@
                             </select>
                         </div>
                     </div>
+
+                    <!-- Tombol Reset Password ke user123 saat mode edit -->
+                    <div id="resetPasswordSection" class="hidden pt-2 border-t border-slate-100">
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-center justify-between gap-2">
+                            <div class="text-[11px]">
+                                <p class="font-bold text-amber-900">Lupa Password?</p>
+                                <p class="text-amber-700">Kembalikan password menjadi <code class="font-mono font-bold">user123</code>.</p>
+                            </div>
+                            <button type="button" onclick="triggerResetPassword()" class="shrink-0 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition">
+                                Reset ke user123
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                        <button type="button" onclick="closeUserModal()" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
+                        <button type="button" onclick="requestCloseDialog('userModal')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
                         <button type="submit" class="px-5 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700 transition shadow-sm">Simpan</button>
                     </div>
                 </form>
@@ -644,11 +659,11 @@
     <dialog id="passwordModal" aria-labelledby="passwordModalTitle" class="app-dialog max-w-none md:max-w-sm">
         <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-xl w-full max-w-sm max-h-[92dvh] overflow-y-auto">
             <div class="bg-slate-800 px-5 py-4 text-white flex justify-between items-center">
-                <h1 id="passwordModalTitle" class="font-bold text-sm flex items-center gap-2">
+                <h2 id="passwordModalTitle" class="font-bold text-sm flex items-center gap-2">
                     <i class="fa-solid fa-key text-slate-300"></i>
                     <span>Ganti Password</span>
-                </h1>
-                <button type="button" aria-label="Tutup" onclick="closePasswordModal()" class="text-slate-400 hover:text-white transition">
+                </h2>
+                <button type="button" aria-label="Tutup" onclick="requestCloseDialog('passwordModal')" class="text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -689,7 +704,7 @@
                         </div>
                     </div>
                     <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                        <button type="button" onclick="closePasswordModal()" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
+                        <button type="button" onclick="requestCloseDialog('passwordModal')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
                         <button type="submit" id="btnSavePassword" class="px-5 py-2 bg-slate-800 text-white text-xs font-bold rounded-lg hover:bg-slate-900 transition shadow-sm">Simpan</button>
                     </div>
                 </form>
@@ -701,11 +716,11 @@
     <dialog id="exportModal" aria-labelledby="exportModalTitle" class="app-dialog max-w-none md:max-w-md">
         <div class="bg-white rounded-t-2xl md:rounded-2xl shadow-xl w-full max-h-[92dvh] overflow-y-auto">
             <div class="bg-slate-800 px-5 py-4 text-white flex justify-between items-center">
-                <h1 id="exportModalTitle" class="font-bold text-sm flex items-center gap-2">
+                <h2 id="exportModalTitle" class="font-bold text-sm flex items-center gap-2">
                     <i class="fa-solid fa-file-export text-emerald-400"></i>
                     <span>Export Logbook</span>
-                </h1>
-                <button type="button" aria-label="Tutup" onclick="closeDialog('exportModal')" class="text-slate-400 hover:text-white transition">
+                </h2>
+                <button type="button" aria-label="Tutup" onclick="requestCloseDialog('exportModal')" class="text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -714,12 +729,12 @@
                 <fieldset class="space-y-2">
                     <legend class="text-xs font-semibold text-slate-700 mb-1">Format</legend>
                     <label class="flex items-start gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
-                        <input type="radio" name="exportFormat" value="xlsx" checked onchange="updateExportFields()" class="mt-0.5">
-                        <span class="text-xs"><b class="text-slate-800">Excel (.xlsx) format template</b><br><span class="text-slate-500">Satu file untuk satu bulan, satu sheet untuk setiap hari, seperti logbook manual.</span></span>
+                        <input type="radio" name="exportFormat" value="xlsxMonth" checked onchange="updateExportFields()" class="mt-0.5">
+                        <span class="text-xs"><b class="text-slate-800">Excel (.xlsx) format template — Satu bulan</b><br><span class="text-slate-500">Satu file untuk satu bulan, satu sheet per hari dengan desain &amp; warna template manual.</span></span>
                     </label>
                     <label class="flex items-start gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
-                        <input type="radio" name="exportFormat" value="csvTemplate" onchange="updateExportFields()" class="mt-0.5">
-                        <span class="text-xs"><b class="text-slate-800">CSV format template</b><br><span class="text-slate-500">Tampilan seperti logbook manual untuk satu hari.</span></span>
+                        <input type="radio" name="exportFormat" value="xlsxDay" onchange="updateExportFields()" class="mt-0.5">
+                        <span class="text-xs"><b class="text-slate-800">Excel (.xlsx) format template — Satu hari</b><br><span class="text-slate-500">Desain &amp; warna penuh seperti logbook manual untuk satu tanggal terpilih.</span></span>
                     </label>
                     <label class="flex items-start gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
                         <input type="radio" name="exportFormat" value="csvTable" onchange="updateExportFields()" class="mt-0.5">
@@ -730,7 +745,10 @@
                     <div>
                         <label for="exportMonth" class="block text-[10px] font-semibold text-slate-500 uppercase mb-0.5">Bulan</label>
                         <select id="exportMonth" class="w-full bg-white border border-slate-300 rounded-lg text-xs py-1.5 px-3 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+                            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+                            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+                            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+                            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
                         </select>
                     </div>
                     <div>
@@ -743,7 +761,7 @@
                     <input type="date" id="exportDate" class="w-full bg-white border border-slate-300 rounded-lg text-xs py-1.5 px-3 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeDialog('exportModal')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
+                    <button type="button" onclick="requestCloseDialog('exportModal')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
                     <button type="submit" class="px-5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700 transition shadow-sm">Export</button>
                 </div>
             </form>
@@ -754,19 +772,18 @@
     <dialog id="confirmModal" aria-labelledby="confirmTitle" class="app-dialog app-dialog-center max-w-[calc(100%-2rem)] md:max-w-sm">
         <div class="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden text-center p-6 border border-slate-100">
             <i class="fa-solid fa-triangle-exclamation text-4xl text-amber-500 mb-4"></i>
-            <h1 id="confirmTitle" class="text-lg font-bold text-slate-800 mb-2">Konfirmasi Hapus</h1>
-            <p id="confirmMessage" class="text-sm text-slate-600 mb-6">Apakah Anda yakin ingin menghapus data ini?</p>
+            <h2 id="confirmTitle" class="text-lg font-bold text-slate-800 mb-2">Konfirmasi</h2>
+            <p id="confirmMessage" class="text-sm text-slate-600 mb-6">Apakah Anda yakin?</p>
             <div class="flex justify-center gap-3">
                 <button type="button" autofocus onclick="closeConfirmModal()" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-200 transition">Batal</button>
-                <button type="button" id="confirmBtnAction" class="px-4 py-2 bg-red-600 text-white text-sm font-bold rounded-lg hover:bg-red-700 transition shadow-sm">Ya, Hapus</button>
+                <button type="button" id="confirmBtnAction" class="px-4 py-2 bg-red-600 text-white text-sm font-bold rounded-lg hover:bg-red-700 transition shadow-sm">Ya, Lanjutkan</button>
             </div>
         </div>
     </dialog>
 
-    <!-- JAVASCRIPT LOGIC -->
     <script>
         // ===============================================
-        // DATA STORE
+        // DATA STORE & DELTA QUEUE
         // ===============================================
         let initialCategories = ["Mekanikal", "Elektrikal", "Plumbing", "Sipil", "HVAC", "Guest Comment"];
         let initialUsers = [
@@ -780,46 +797,45 @@
             { userId: "RAKA", name: "Raka", role: "Technician", dept: "Engineering", status: "Aktif" }
         ];
         let initialLogbook = [
-            { id: "LOG-202611-001", date: "2026-11-01", shift: "Morning Shift", itemName: "Ganti adaptor", category: "Elektrikal", userId: "ALIF", status: "Done", material: "", remarks: "" },
-            { id: "LOG-202611-002", date: "2026-11-01", shift: "Morning Shift", itemName: "Jetspray leaking", category: "Plumbing", userId: "ALIF", status: "Done", material: "", remarks: "" },
-            { id: "LOG-202611-003", date: "2026-11-01", shift: "Morning Shift", itemName: "Handshower kendor", category: "Sipil", userId: "ALIF", status: "Done", material: "", remarks: "" }
+            { id: "LOG-202611-001", date: "2026-11-01", shift: "Morning Shift", itemName: "Ganti adaptor", category: "Elektrikal", userId: "ALIF", status: "Done", material: "", remarks: "", createdBy: "ALIF" },
+            { id: "LOG-202611-002", date: "2026-11-01", shift: "Morning Shift", itemName: "Jetspray leaking", category: "Plumbing", userId: "ALIF", status: "Done", material: "", remarks: "", createdBy: "ALIF" },
+            { id: "LOG-202611-003", date: "2026-11-01", shift: "Morning Shift", itemName: "Handshower kendor", category: "Sipil", userId: "ALIF", status: "Done", material: "", remarks: "", createdBy: "ALIF" }
         ];
-
         let initialMaintenance = ["Air Conditioning", "Lighting", "Drainage", "Shower", "Swimming Pool", "Jet Sprayer", "Wall", "HPL", "Door", "Rak"];
 
         let categories = [];
         let maintenanceItems = [];
-        let deletedLogIds = [];
+        let upsertedLogsMap = {};    // delta item logbook baru/diedit per ID
+        let deletedLogIds = [];      // delta ID logbook yang dihapus admin
+        let dirtyMeta = { categories: false, users: false, maintenance: false };
         let newLogIds = new Set();
         let refreshing = false;
-        let shiftReports = [];            // serah terima shift: satu data per tanggal dan shift
-        let pendingShiftPatches = {};     // isian shift yang belum terkirim ke server
+        let shiftReports = [];
+        let pendingShiftPatches = {};
         let shiftViewDate = '';
         const SHIFT_NAMES = ['Morning Shift', 'Middle Shift', 'Evening Shift', 'Night Shift'];
         let users = [];
         let logbook = [];
         let currentUser = null;
         let dataReady = false;
+        let logPageSize = 30;
+        let logVisibleCount = 30;
 
-        // Status "Completed" dari versi lama diganti menjadi "Done"
         function normalizeLogbook(list) {
             const legacy = { 'Completed': 'Done' };
             return (list || []).map(i => {
                 const row = Object.assign({}, i, {
                     status: legacy[i.status] || i.status || 'Pending',
-                    shift: i.shift || '',
+                    shift: i.shift || 'Morning Shift',
                     material: i.material || '',
                     maintenance: i.maintenance || '',
                     createdBy: i.createdBy || ''
                 });
-                delete row.priority;   // kolom Prioritas sudah dihapus dari aplikasi
+                delete row.priority;
                 return row;
             });
         }
 
-        // Sesi login disimpan per tab (sessionStorage), bukan permanen. Menutup tab atau browser
-        // berarti harus login lagi. Muat ulang halaman di tab yang sama tetap masuk, selama token
-        // masih diakui server (dicek lewat checkSession).
         const SESSION_KEY = 'ce_session_v2';
         function readSession() { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch (e) { return null; } }
         function writeSession(u) { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(u)); } catch (e) {} }
@@ -830,8 +846,8 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Hapus sesi permanen dari versi lama agar tidak masuk otomatis tanpa login
             try { localStorage.removeItem('ce_session'); } catch (e) {}
+            setupDialogBackdropGuard();
             setSaveStatus('loading');
             google.script.run
                 .withSuccessHandler(res => {
@@ -841,19 +857,22 @@
                         logbook = normalizeLogbook(res.logbook);
                         maintenanceItems = (res.maintenance && res.maintenance.length) ? res.maintenance : initialMaintenance.slice();
                         shiftReports = res.shiftReports || [];
+                        dataReady = true;
+                        setSaveStatus('saved');
                     } else {
-                        // Pertama kali: pindahkan data lama dari browser (jika ada), kalau tidak pakai data awal
                         categories = readOldBrowserData('ce_categories', initialCategories);
                         users = readOldBrowserData('ce_users', initialUsers);
                         logbook = normalizeLogbook(readOldBrowserData('ce_logbook', initialLogbook));
                         maintenanceItems = initialMaintenance.slice();
                         shiftReports = [];
+                        dirtyMeta.categories = true;
+                        dirtyMeta.users = true;
+                        dirtyMeta.maintenance = true;
+                        logbook.forEach(item => { upsertedLogsMap[item.id] = item; });
+                        dataReady = true;
                         persistToSheet();
                     }
-                    dataReady = true;
-                    if (res.initialized) setSaveStatus('saved');
 
-                    // Pulihkan sesi hanya jika server masih mengakui token-nya. Selain itu tampilkan halaman login.
                     const saved = readSession();
                     if (saved && saved.token) {
                         google.script.run
@@ -877,7 +896,7 @@
         });
 
         // ===============================================
-        // SIMPAN KE GOOGLE SPREADSHEET
+        // SIMPAN DELTA KE GOOGLE SPREADSHEET
         // ===============================================
         let saveInFlight = false;
         let saveQueued = false;
@@ -905,13 +924,25 @@
             if (saveInFlight) { saveQueued = true; return; }
             saveInFlight = true;
             setSaveStatus('saving');
+
+            const sentUpserts = Object.assign({}, upsertedLogsMap);
             const sentDeletes = deletedLogIds.slice();
             const sentPatches = JSON.parse(JSON.stringify(pendingShiftPatches));
+            const sendCategories = dirtyMeta.categories ? categories.slice() : null;
+            const sendUsers = dirtyMeta.users ? users.slice() : null;
+            const sendMaintenance = dirtyMeta.maintenance ? maintenanceItems.slice() : [];
+
             google.script.run
                 .withSuccessHandler(() => {
                     saveInFlight = false;
+                    Object.keys(sentUpserts).forEach(id => {
+                        if (upsertedLogsMap[id] === sentUpserts[id]) delete upsertedLogsMap[id];
+                    });
                     deletedLogIds = deletedLogIds.filter(id => !sentDeletes.includes(id));
-                    // Buang isian shift yang sudah terkirim. Isian yang berubah lagi saat menyimpan tetap antre.
+                    if (sendCategories) dirtyMeta.categories = false;
+                    if (sendUsers) dirtyMeta.users = false;
+                    if (sendMaintenance.length) dirtyMeta.maintenance = false;
+
                     Object.keys(sentPatches).forEach(key => {
                         const cur = pendingShiftPatches[key];
                         if (!cur) return;
@@ -920,6 +951,7 @@
                         });
                         if (!Object.keys(cur.fields).length) delete pendingShiftPatches[key];
                     });
+
                     if (saveQueued) { saveQueued = false; persistToSheet(); }
                     else setSaveStatus('saved');
                 })
@@ -929,33 +961,83 @@
                     setSaveStatus('error');
                     handleServerError(err, 'Gagal menyimpan ke Spreadsheet: ');
                 })
-                .saveAll({ categories: categories, users: users, logbook: logbook, maintenance: maintenanceItems, deletedLogIds: sentDeletes, shiftPatches: Object.values(sentPatches) }, currentUser ? currentUser.token : null);
+                .saveAll({
+                    categories: sendCategories,
+                    users: sendUsers,
+                    upsertedLogs: Object.values(sentUpserts),
+                    maintenance: sendMaintenance,
+                    deletedLogIds: sentDeletes,
+                    shiftPatches: Object.values(sentPatches)
+                }, currentUser ? currentUser.token : null);
         }
 
         function saveData() {
             persistToSheet();
             populateCategoryDropdowns();
             populateUserIdDropdown();
+            populateShiftDatalists();
             renderSummaryReport();
         }
 
-        // Buka dan tutup dialog bawaan browser. showModal() sudah mengurus fokus, tombol Esc,
-        // kunci halaman di belakang, dan mengembalikan fokus ke tombol pemicu.
+        // ===============================================
+        // DIALOG & KONFIRMASI KELUAR FORM TERISI
+        // ===============================================
+        const dialogSnapshot = {};
+
+        function captureDialogSnapshot(id) {
+            const dlg = document.getElementById(id);
+            if (!dlg) return '';
+            const fields = [...dlg.querySelectorAll('input:not([type="hidden"]), select, textarea')];
+            return fields.map(el => `${el.id || el.name}:${el.value}`).join('|');
+        }
+
+        function isDialogDirty(id) {
+            if (!(id in dialogSnapshot)) return false;
+            return captureDialogSnapshot(id) !== dialogSnapshot[id];
+        }
+
         function openDialog(id) {
             const dlg = document.getElementById(id);
             const msg = dlg.querySelector('[data-dialog-msg]');
             if (msg) { msg.textContent = ''; msg.className = 'hidden'; }
             if (!dlg.open) dlg.showModal();
+            dialogSnapshot[id] = captureDialogSnapshot(id);
         }
 
-        function closeDialog(id) {
+        function forceCloseDialog(id) {
+            delete dialogSnapshot[id];
             const dlg = document.getElementById(id);
-            if (dlg.open) dlg.close();
+            if (dlg && dlg.open) dlg.close();
+        }
+
+        function requestCloseDialog(id) {
+            if (id !== 'confirmModal' && isDialogDirty(id)) {
+                openConfirmModal(
+                    'Isian form sudah diubah. Tutup modal dan abaikan perubahan yang belum disimpan?',
+                    () => forceCloseDialog(id),
+                    'Konfirmasi Tutup',
+                    'Ya, Tutup'
+                );
+                return;
+            }
+            forceCloseDialog(id);
+        }
+
+        function setupDialogBackdropGuard() {
+            document.querySelectorAll('dialog.app-dialog').forEach(dlg => {
+                dlg.addEventListener('cancel', e => {
+                    e.preventDefault();
+                    requestCloseDialog(dlg.id);
+                });
+                dlg.addEventListener('click', e => {
+                    if (e.target === dlg) {
+                        requestCloseDialog(dlg.id);
+                    }
+                });
+            });
         }
 
         function showToast(message, type = 'info') {
-            // Saat dialog modal terbuka, isi di luar dialog tidak bisa diakses dan toast mudah terlewat.
-            // Pesan ditampilkan di dalam dialog yang sedang terbuka.
             const openDlgs = document.querySelectorAll('dialog[open]');
             const dlg = openDlgs.length ? openDlgs[openDlgs.length - 1] : null;
             const inline = dlg ? dlg.querySelector('[data-dialog-msg]') : null;
@@ -973,9 +1055,9 @@
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toastIcon');
             const msg = document.getElementById('toastMessage');
-            
+
             toast.className = "fixed top-4 right-4 left-4 md:left-auto z-[9999] transform transition-all duration-300 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white";
-            
+
             if (type === 'success') {
                 toast.classList.add('bg-emerald-600');
                 icon.className = 'fa-solid fa-circle-check';
@@ -986,34 +1068,32 @@
                 toast.classList.add('bg-slate-800');
                 icon.className = 'fa-solid fa-circle-info';
             }
-            
+
             msg.innerText = message;
             toast.classList.remove('translate-x-full', 'opacity-0');
-            
+
             clearTimeout(showToast._timer);
             showToast._timer = setTimeout(() => {
                 toast.classList.add('translate-x-full', 'opacity-0');
             }, 3000);
         }
 
-        // ===============================================
-        // CUSTOM CONFIRM MODAL
-        // ===============================================
         let confirmActionCallback = null;
-        
-        function openConfirmModal(msg, callback) {
+
+        function openConfirmModal(msg, callback, title = 'Konfirmasi Hapus', btnText = 'Ya, Hapus') {
+            document.getElementById('confirmTitle').innerText = title;
             document.getElementById('confirmMessage').innerText = msg;
+            document.getElementById('confirmBtnAction').innerText = btnText;
             confirmActionCallback = callback;
             openDialog('confirmModal');
         }
-        
+
         function closeConfirmModal() {
-            closeDialog('confirmModal');
+            forceCloseDialog('confirmModal');
             confirmActionCallback = null;
         }
-        
+
         document.getElementById('confirmBtnAction').addEventListener('click', () => {
-            // Tutup konfirmasi dulu supaya pesan hasil aksi tampil di dialog di bawahnya (jika ada)
             const cb = confirmActionCallback;
             closeConfirmModal();
             if (cb) cb();
@@ -1060,16 +1140,13 @@
         function handleServerError(err, prefix = '') {
             const msg = err && err.message ? err.message : String(err);
             if (msg.indexOf('SESSION_EXPIRED') > -1) {
-                showToast('Sesi berakhir, silakan login ulang.', 'error');
+                showToast('Sesi berakhir (batas 2 jam / status akun), silakan login ulang.', 'error');
                 if (currentUser) handleLogout(true);
                 return;
             }
             showToast(prefix + msg.replace(/^(Error|Exception):\s*/, ''), 'error');
         }
 
-        // ===============================================
-        // GANTI PASSWORD (semua akun, hanya untuk akun sendiri)
-        // ===============================================
         function openPasswordModal() {
             hidePasswords();
             document.getElementById('passwordForm').reset();
@@ -1077,7 +1154,7 @@
         }
 
         function closePasswordModal() {
-            closeDialog('passwordModal');
+            forceCloseDialog('passwordModal');
         }
 
         function savePassword(e) {
@@ -1108,7 +1185,6 @@
                 .changePassword(currentUser.token, oldP, newP);
         }
 
-        // Tombol mata: tampilkan atau sembunyikan isi kolom password
         function togglePassword(inputId, btn) {
             const input = document.getElementById(inputId);
             const show = input.type === 'password';
@@ -1118,7 +1194,6 @@
             btn.querySelector('i').className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
         }
 
-        // Kembalikan semua kolom password ke keadaan tersembunyi
         function hidePasswords() {
             document.querySelectorAll('[data-pw-toggle]').forEach(btn => {
                 document.getElementById(btn.dataset.pwToggle).type = 'password';
@@ -1142,22 +1217,19 @@
             if (!silent) showToast("Berhasil logout.", "info");
         }
 
-        // Nama tampilan untuk sebuah User ID (akun admin cadangan tidak ada di daftar user)
         function userDisplayName(userId) {
             if (!userId) return '';
-            const u = users.find(x => x.userId === userId);
+            const u = users.find(x => x.userId.toLowerCase() === String(userId).toLowerCase());
             if (u) return u.name;
             if (String(userId).toLowerCase() === 'admin_ce') return 'Admin CE';
             return userId;
         }
 
-        // Tanggal hari ini menurut jam perangkat (bukan UTC), supaya shift malam tidak tercatat mundur sehari
         function todayLocal() {
             const d = new Date();
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         }
 
-        // ID unik berbasis waktu agar dua user yang input bersamaan tidak bentrok
         function newLogId() {
             const d = new Date();
             const rand = Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, '0');
@@ -1165,13 +1237,35 @@
         }
 
         // ===============================================
-        // SERAH TERIMA SHIFT (dipakai bersama semua akun)
+        // SERAH TERIMA SHIFT (Dropdown saran + input bebas)
         // ===============================================
         const SHIFT_TONES = {
             'Morning Shift': 'bg-amber-100 text-amber-800',
-            'Middle Shift': 'bg-slate-200 text-slate-700',
+            'Middle Shift':  'bg-sky-100 text-sky-800',
             'Evening Shift': 'bg-orange-100 text-orange-800',
-            'Night Shift': 'bg-indigo-100 text-indigo-800'
+            'Night Shift':   'bg-indigo-100 text-indigo-800'
+        };
+
+        // Warna lembut berbeda per shift di list Kelola Logbook
+        const SHIFT_ROW_TINT = {
+            'Morning Shift': 'bg-amber-50/70 hover:bg-amber-50 border-l-4 border-l-amber-400',
+            'Middle Shift':  'bg-sky-50/70 hover:bg-sky-50 border-l-4 border-l-sky-400',
+            'Evening Shift': 'bg-orange-50/70 hover:bg-orange-50 border-l-4 border-l-orange-400',
+            'Night Shift':   'bg-indigo-50/70 hover:bg-indigo-50 border-l-4 border-l-indigo-400'
+        };
+
+        const SHIFT_CARD_TINT = {
+            'Morning Shift': 'bg-amber-50/40 border-amber-200 border-l-4 border-l-amber-400',
+            'Middle Shift':  'bg-sky-50/40 border-sky-200 border-l-4 border-l-sky-400',
+            'Evening Shift': 'bg-orange-50/40 border-orange-200 border-l-4 border-l-orange-400',
+            'Night Shift':   'bg-indigo-50/40 border-indigo-200 border-l-4 border-l-indigo-400'
+        };
+
+        const SHIFT_BADGE = {
+            'Morning Shift': 'bg-amber-100 text-amber-800 border-amber-200',
+            'Middle Shift':  'bg-sky-100 text-sky-800 border-sky-200',
+            'Evening Shift': 'bg-orange-100 text-orange-800 border-orange-200',
+            'Night Shift':   'bg-indigo-100 text-indigo-800 border-indigo-200'
         };
 
         function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1190,43 +1284,81 @@
                 (r.updatedAt ? ' &bull; ' + escapeHtml(fmtStamp(r.updatedAt)) : '');
         }
 
-        function shiftOptionsHtml(list, selected, withDash) {
-            let html = '<option value="">- Pilih -</option>';
-            if (withDash) html += `<option value="-"${selected === '-' ? ' selected' : ''}>-</option>`;
-            html += list.map(o => `<option value="${escapeHtml(o.value)}"${o.value === selected ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('');
-            // Nilai tersimpan milik user yang sudah nonaktif atau dihapus tetap ditampilkan
-            if (selected && selected !== '-' && !list.some(o => o.value === selected)) {
-                html += `<option value="${escapeHtml(selected)}" selected>${escapeHtml(userDisplayName(selected))}</option>`;
+        function populateShiftDatalists() {
+            const activeNames = users.filter(u => u.status === 'Aktif').map(u => u.name);
+            const spvRoles = ['Supervisor', 'Admin CE', 'Senior Engineer'];
+            const spvNames = users.filter(u => u.status === 'Aktif' && spvRoles.includes(u.role)).map(u => u.name);
+
+            const dlActive = document.getElementById('dlShiftActiveUsers');
+            if (dlActive) {
+                dlActive.innerHTML = activeNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
             }
-            return html;
+            const dlSpv = document.getElementById('dlShiftSpvUsers');
+            if (dlSpv) {
+                dlSpv.innerHTML = ['-', ...spvNames].map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+            }
+        }
+
+        function resolvePersonLabel(val) {
+            if (!val) return '';
+            if (val === '-') return '-';
+            const u = users.find(x => x.userId.toLowerCase() === String(val).toLowerCase());
+            return u ? u.name : val;
+        }
+
+        function getShiftOfficerSummary(dateStr, shiftName) {
+            const rec = shiftReports.find(r => r.key === `${dateStr}|${shiftName}`);
+            if (!rec) return { name: '', spv: '', text: 'Belum ada data serah terima shift' };
+            const n = resolvePersonLabel(rec.name || '');
+            const s = resolvePersonLabel(rec.spv || '');
+            const parts = [];
+            if (n) parts.push(`Name: <strong>${escapeHtml(n)}</strong>`);
+            if (s && s !== '-') parts.push(`SPV/Leader: <strong>${escapeHtml(s)}</strong>`);
+            return {
+                name: n,
+                spv: s,
+                text: parts.length ? parts.join(' &bull; ') : 'Belum ada data serah terima shift'
+            };
         }
 
         function shiftCardHtml(shift, rec) {
             const r = rec || {};
             const i = SHIFT_NAMES.indexOf(shift);
-            const active = users.filter(u => u.status === 'Aktif').map(u => ({ value: u.userId, label: u.name }));
-            const spvRoles = ['Supervisor', 'Admin CE', 'Senior Engineer'];
-            const spv = users.filter(u => u.status === 'Aktif' && spvRoles.includes(u.role)).map(u => ({ value: u.userId, label: u.name }));
             const logCount = logbook.filter(l => l.date === shiftViewDate && l.shift === shift).length;
             const input = 'w-full bg-white border border-slate-300 rounded-lg text-xs py-1.5 px-3 focus:ring-2 focus:ring-orange-500 focus:outline-none';
             const lab = 'block text-[10px] font-semibold text-slate-500 uppercase mb-0.5';
-            const sel = (field, label, list, dash) => `
-                <div><label class="${lab}" for="sf-${i}-${field}">${label}</label>
-                <select id="sf-${i}-${field}" onchange="updateShiftField('${shift}', '${field}', this.value)" class="${input}">${shiftOptionsHtml(list, r[field] || '', dash)}</select></div>`;
+
+            const freeCombo = (field, label, dlId, ph) => {
+                const rawVal = r[field] || '';
+                const displayVal = resolvePersonLabel(rawVal);
+                return `
+                    <div>
+                        <label class="${lab}" for="sf-${i}-${field}">${label}</label>
+                        <input type="text" id="sf-${i}-${field}" list="${dlId}" maxlength="80"
+                            value="${escapeHtml(displayVal)}" placeholder="${ph}"
+                            onchange="updateShiftField('${shift}', '${field}', this.value)" class="${input}">
+                    </div>`;
+            };
+
             const txt = (field, label, dl, ph) => `
-                <div><label class="${lab}" for="sf-${i}-${field}">${label}</label>
-                <input type="text" id="sf-${i}-${field}" list="${dl}" maxlength="80" value="${escapeHtml(r[field] || '')}" placeholder="${ph}" onchange="updateShiftField('${shift}', '${field}', this.value)" class="${input}"></div>`;
+                <div>
+                    <label class="${lab}" for="sf-${i}-${field}">${label}</label>
+                    <input type="text" id="sf-${i}-${field}" list="${dl}" maxlength="80"
+                        value="${escapeHtml(r[field] || '')}" placeholder="${ph}"
+                        onchange="updateShiftField('${shift}', '${field}', this.value)" class="${input}">
+                </div>`;
+
             return `
                 <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden" aria-labelledby="sh-${i}-title">
                     <div class="px-4 py-2.5 flex items-center justify-between ${SHIFT_TONES[shift]}">
-                        <h2 id="sh-${i}-title" class="text-sm font-bold">${escapeHtml(shift)}</h2>
+                        <h3 id="sh-${i}-title" class="text-sm font-bold">${escapeHtml(shift)}</h3>
                         <span class="text-[11px] font-semibold">${logCount} pekerjaan</span>
                     </div>
                     <div class="p-4 space-y-3">
-                        ${sel('name', 'Name', active, false)}
-                        ${sel('spv', 'SPV/Leader Incharge', spv, true)}
+                        ${freeCombo('name', 'Name (Pilih / Ketik bebas)', 'dlShiftActiveUsers', 'Pilih atau ketik nama...')}
+                        ${freeCombo('spv', 'SPV/Leader Incharge (Pilih / Ketik bebas)', 'dlShiftSpvUsers', 'Pilih, ketik, atau -')}
                         ${txt('tools', 'Tools', 'dlTools', 'Complete / Incomplete')}
-                        ${sel('handOver', 'Hand Over To', active, false)}
+                        ${freeCombo('handOver', 'Hand Over To (Pilih / Ketik bebas)', 'dlShiftActiveUsers', 'Pilih atau ketik nama...')}
                         ${txt('keys', 'Kunci Operasional', 'dlKeys', 'Ada / Tidak ada')}
                         ${txt('clean', 'Kebersihan', 'dlClean', 'Clean / Not clean')}
                         <p id="sm-${i}" class="text-[11px] text-slate-400 pt-2 border-t border-slate-100">${shiftMetaText(rec)}</p>
@@ -1239,6 +1371,7 @@
             if (!di) return;
             if (!shiftViewDate) shiftViewDate = todayLocal();
             di.value = shiftViewDate;
+            populateShiftDatalists();
             document.getElementById('shiftCards').innerHTML = SHIFT_NAMES
                 .map(sh => shiftCardHtml(sh, shiftReports.find(r => r.key === `${shiftViewDate}|${sh}`)))
                 .join('');
@@ -1257,7 +1390,6 @@
 
         function shiftToday() { setShiftDate(todayLocal()); }
 
-        // Simpan satu isian. Hanya kolom yang diubah yang dikirim, jadi isian akun lain pada shift yang sama tidak tertimpa.
         function updateShiftField(shift, field, value) {
             if (!currentUser) return;
             const date = shiftViewDate;
@@ -1267,31 +1399,34 @@
                 rec = { key, date, shift, name: '', spv: '', tools: '', handOver: '', keys: '', clean: '', updatedBy: '', updatedAt: '' };
                 shiftReports.push(rec);
             }
-            const v = String(value === null || value === undefined ? '' : value).trim().slice(0, 80);
+            const v = String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim().slice(0, 80);
             rec[field] = v;
             rec.updatedBy = currentUser.userId;
             rec.updatedAt = nowStamp();
+
             const p = pendingShiftPatches[key] || (pendingShiftPatches[key] = { date, shift, fields: {} });
             p.fields[field] = v;
+
             const meta = document.getElementById('sm-' + SHIFT_NAMES.indexOf(shift));
             if (meta) meta.innerHTML = shiftMetaText(rec);
+
             persistToSheet();
+            renderLogbook();
         }
 
-        // Muat ulang otomatis tiap 30 detik selama menu ini terbuka, supaya isian akun lain tampil
         let shiftPollTimer = null;
         function startShiftPolling() { stopShiftPolling(); shiftPollTimer = setInterval(shiftPollTick, 30000); }
         function stopShiftPolling() { if (shiftPollTimer) { clearInterval(shiftPollTimer); shiftPollTimer = null; } }
         function shiftPollTick() {
             if (!currentUser || document.hidden || refreshing) return;
-            if (saveInFlight || saveQueued || Object.keys(pendingShiftPatches).length) return;
+            if (saveInFlight || saveQueued || Object.keys(pendingShiftPatches).length || Object.keys(upsertedLogsMap).length) return;
             const a = document.activeElement;
-            if (a && a.closest && a.closest('#shiftCards')) return;   // jangan ganggu yang sedang mengisi
+            if (a && a.closest && a.closest('#shiftCards')) return;
             refreshData(true);
         }
 
         // ===============================================
-        // EXPORT: FORMAT TEMPLATE LOGBOOK MANUAL
+        // EXPORT: XLSX (SATU BULAN / SATU HARI) & CSV TABEL
         // ===============================================
         const TPL = { blockCols: 6, spacer: 1, minRows: 27, rTitle: 2, rSub: 3, rLbl1: 4, rVal1: 5, rLbl2: 7, rVal2: 8, rHead: 10, rFirst: 11, widths: [5, 38, 13, 12, 20, 22] };
         const TPL_FILLS = { name: 'FFE8B960', spv: 'FF2DBE2D', hand: 'FFBFD9EE', shift: 'FFF5C0C0', head: 'FF4FB3DD', stripe: 'FFE3F1F8', spacer: 'FF3C4043' };
@@ -1305,8 +1440,8 @@
 
         function updateExportFields() {
             const fmt = document.querySelector('input[name="exportFormat"]:checked').value;
-            document.getElementById('exportMonthRow').classList.toggle('hidden', fmt !== 'xlsx');
-            document.getElementById('exportDateRow').classList.toggle('hidden', fmt !== 'csvTemplate');
+            document.getElementById('exportMonthRow').classList.toggle('hidden', fmt !== 'xlsxMonth');
+            document.getElementById('exportDateRow').classList.toggle('hidden', fmt !== 'xlsxDay');
         }
 
         function openExportModal() {
@@ -1316,7 +1451,7 @@
             ys.value = String(now.getFullYear());
             document.getElementById('exportMonth').value = pad2(now.getMonth() + 1);
             document.getElementById('exportDate').value = todayLocal();
-            document.querySelector('input[name="exportFormat"][value="xlsx"]').checked = true;
+            document.querySelector('input[name="exportFormat"][value="xlsxMonth"]').checked = true;
             updateExportFields();
             openDialog('exportModal');
         }
@@ -1325,20 +1460,22 @@
             e.preventDefault();
             const fmt = document.querySelector('input[name="exportFormat"]:checked').value;
             try {
-                if (fmt === 'xlsx') {
+                if (fmt === 'xlsxMonth') {
                     const y = parseInt(document.getElementById('exportYear').value, 10);
                     const m = parseInt(document.getElementById('exportMonth').value, 10);
-                    showToast('Menyiapkan file Excel...', 'info');
+                    showToast('Menyiapkan file Excel bulanan...', 'info');
                     await exportTemplateXlsx(y, m);
-                    closeDialog('exportModal');
+                    forceCloseDialog('exportModal');
                     showToast(`File Excel ${MONTHS_FULL[m - 1]} ${y} siap diunduh`, 'success');
-                } else if (fmt === 'csvTemplate') {
+                } else if (fmt === 'xlsxDay') {
                     const d = document.getElementById('exportDate').value;
                     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { showToast('Pilih tanggal dulu.', 'error'); return; }
-                    exportTemplateCsv(d);
-                    closeDialog('exportModal');
+                    showToast('Menyiapkan file Excel harian...', 'info');
+                    await exportSingleDayXlsx(d);
+                    forceCloseDialog('exportModal');
+                    showToast(`File Excel template ${d} siap diunduh`, 'success');
                 } else {
-                    closeDialog('exportModal');
+                    forceCloseDialog('exportModal');
                     exportToCSV();
                 }
             } catch (err) {
@@ -1346,8 +1483,6 @@
             }
         }
 
-        // Blok-blok shift untuk satu tanggal. Shift Middle hanya muncul jika ada isinya.
-        // Log tanpa shift yang dikenal tidak dibuang: ditaruh di blok "(Tanpa Shift)".
         function templateBlocks(dateStr) {
             const dayLogs = logbook.filter(l => l.date === dateStr);
             const blocks = SHIFT_NAMES.map(shift => ({
@@ -1360,7 +1495,6 @@
             return blocks;
         }
 
-        // Susunan sel satu hari seperti satu sheet di logbook manual
         function buildDayGrid(dateStr) {
             const blocks = templateBlocks(dateStr);
             const nRows = Math.max(TPL.minRows, ...blocks.map(b => b.logs.length));
@@ -1368,14 +1502,14 @@
             const rows = TPL.rFirst + nRows - 1;
             const grid = Array.from({ length: rows }, () => Array(cols).fill(''));
             const put = (r, c, v) => { grid[r - 1][c] = v; };
-            const nm = id => (id === '-' ? '-' : (id ? userDisplayName(id) : ''));
+            const nm = id => (id === '-' ? '-' : (id ? resolvePersonLabel(id) : ''));
             const [y, m, d] = dateStr.split('-').map(Number);
             put(1, 0, `Tanggal: ${d} ${MONTHS_FULL[m - 1]} ${y}`);
             blocks.forEach((b, bi) => {
                 const c0 = bi * (TPL.blockCols + TPL.spacer);
                 const r = b.rec || {};
                 put(TPL.rTitle, c0, 'LOG BOOK-ENGINEERING DEPT');
-                put(TPL.rSub, c0, 'HOTEL 101 style Yogyakarta Malioboro');
+                put(TPL.rSub, c0, '1O1 Style Yogyakarta Malioboro');
                 put(TPL.rLbl1, c0, 'NAME'); put(TPL.rLbl1, c0 + 2, 'SPV/LEADER INCHARGE'); put(TPL.rLbl1, c0 + 4, 'TOOLS'); put(TPL.rLbl1, c0 + 5, 'HAND OVER TO');
                 put(TPL.rVal1, c0, nm(r.name)); put(TPL.rVal1, c0 + 2, nm(r.spv)); put(TPL.rVal1, c0 + 4, r.tools || ''); put(TPL.rVal1, c0 + 5, nm(r.handOver));
                 put(TPL.rLbl2, c0, 'SHIFT'); put(TPL.rLbl2, c0 + 2, 'KUNCI OPERATIONAL'); put(TPL.rLbl2, c0 + 4, 'KEBERSIHAN');
@@ -1396,24 +1530,6 @@
             return { blocks, grid, rows, cols, nRows };
         }
 
-        function exportTemplateCsv(dateStr) {
-            const g = buildDayGrid(dateStr);
-            const q = v => {
-                let t = String(v === null || v === undefined ? '' : v).replace(/\r?\n/g, ' ');
-                if (/^[=+\-@]/.test(t)) t = "'" + t;
-                return '"' + t.replace(/"/g, '""') + '"';
-            };
-            const csv = '\uFEFF' + g.grid.map(row => row.map(q).join(',')).join('\r\n');
-            const link = document.createElement('a');
-            link.setAttribute('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
-            link.setAttribute('download', `Logbook_Template_${dateStr}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast(`CSV format template ${dateStr} siap diunduh`, 'success');
-        }
-
-        // Muat library Excel hanya saat dibutuhkan (ukurannya cukup besar)
         let excelJsPromise = null;
         function loadExcelJS() {
             if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
@@ -1438,15 +1554,15 @@
         }
 
         function downloadBinary(buf, mime, filename) {
-            const bytes = new Uint8Array(buf);
-            let bin = '';
-            for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            const blob = new Blob([buf], { type: mime });
+            const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-            link.setAttribute('href', `data:${mime};base64,${btoa(bin)}`);
-            link.setAttribute('download', filename);
+            link.href = url;
+            link.download = filename;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function addListValidation(ws, row, col, items) {
@@ -1471,7 +1587,7 @@
             ws.getCell(1, 1).font = { name: 'Arial', size: 9, italic: true, color: { argb: 'FF595959' } };
 
             g.blocks.forEach((b, bi) => {
-                const c0 = bi * (TPL.blockCols + TPL.spacer) + 1;   // kolom awal blok (mulai dari 1)
+                const c0 = bi * (TPL.blockCols + TPL.spacer) + 1;
                 TPL.widths.forEach((w, i) => { ws.getColumn(c0 + i).width = w; });
                 if (bi < nb - 1) {
                     const sp = c0 + TPL.blockCols;
@@ -1485,7 +1601,6 @@
                 ws.getCell(TPL.rTitle, c0).font = { name: 'Arial', bold: true, size: 16, color: { argb: 'FF1F3864' } };
                 ws.getCell(TPL.rSub, c0).font = { name: 'Arial', bold: true, size: 12, color: { argb: 'FF000000' } };
 
-                // [baris label, baris isian, kolom awal, kolom akhir, warna isian]
                 [
                     [TPL.rLbl1, TPL.rVal1, 0, 1, TPL_FILLS.name], [TPL.rLbl1, TPL.rVal1, 2, 3, TPL_FILLS.spv],
                     [TPL.rLbl1, TPL.rVal1, 4, 4, null], [TPL.rLbl1, TPL.rVal1, 5, 5, TPL_FILLS.hand],
@@ -1520,7 +1635,6 @@
                     addListValidation(ws, r, c0 + 2, categories);
                     addListValidation(ws, r, c0 + 3, STATUS_LIST);
                 }
-                // Pilihan dropdown seperti di logbook manual
                 addListValidation(ws, TPL.rVal1, c0, activeNames);
                 addListValidation(ws, TPL.rVal1, c0 + 2, ['-', ...spvNames]);
                 addListValidation(ws, TPL.rVal1, c0 + 5, activeNames);
@@ -1529,11 +1643,10 @@
             return ws;
         }
 
-        // Satu file Excel untuk satu bulan: satu sheet per hari ("1 Nov", "2", "3", ...) seperti logbook manual
         async function exportTemplateXlsx(year, month) {
             const ExcelJS = await loadExcelJS();
             const wb = new ExcelJS.Workbook();
-            wb.creator = 'Log Book ENG';
+            wb.creator = 'Engineering Department Log Book';
             wb.created = new Date();
             const days = new Date(year, month, 0).getDate();
             for (let d = 1; d <= days; d++) {
@@ -1543,8 +1656,19 @@
             downloadBinary(buf, XLSX_MIME, `Log Book ${MONTHS_FULL[month - 1]} ${year}.xlsx`);
         }
 
+        async function exportSingleDayXlsx(dateStr) {
+            const ExcelJS = await loadExcelJS();
+            const wb = new ExcelJS.Workbook();
+            wb.creator = 'Engineering Department Log Book';
+            wb.created = new Date();
+            const [, m, d] = dateStr.split('-').map(Number);
+            addTemplateSheet(wb, `${d} ${MONTHS_ID[m - 1]}`, dateStr);
+            const buf = await wb.xlsx.writeBuffer();
+            downloadBinary(buf, XLSX_MIME, `Log Book Template ${dateStr}.xlsx`);
+        }
+
         // ===============================================
-        // REFRESH DATA (tanpa logout)
+        // REFRESH DATA
         // ===============================================
         function refreshData(silent = false) {
             if (!currentUser || refreshing) return;
@@ -1569,10 +1693,9 @@
                     users = res.users;
                     logbook = normalizeLogbook(res.logbook);
                     maintenanceItems = (res.maintenance && res.maintenance.length) ? res.maintenance : initialMaintenance.slice();
-
                     shiftReports = res.shiftReports || [];
-                    const shiftChanged = shiftReports.filter(r => shiftBefore[r.key] !== r.updatedAt + '|' + r.updatedBy).length;
 
+                    const shiftChanged = shiftReports.filter(r => shiftBefore[r.key] !== r.updatedAt + '|' + r.updatedBy).length;
                     const after = new Set(logbook.map(i => i.id));
                     const added = [...after].filter(id => !before.has(id));
                     newLogIds = silent ? new Set([...newLogIds, ...added]) : new Set(added);
@@ -1581,6 +1704,7 @@
                     populateCategoryDropdowns();
                     populateUserIdDropdown();
                     populateMaintenanceDropdowns();
+                    populateShiftDatalists();
                     renderLogbook();
                     renderUsers();
                     renderSummaryReport();
@@ -1603,7 +1727,7 @@
         }
 
         // ===============================================
-        // MAINTENANCE (semua user boleh menambah, tidak boleh duplikat)
+        // MAINTENANCE
         // ===============================================
         function normKey(text) {
             return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -1649,6 +1773,7 @@
             }
 
             maintenanceItems.push(name);
+            dirtyMeta.maintenance = true;
             populateMaintenanceDropdowns();
             document.getElementById('itemMaintenance').value = name;
             hideMaintenanceAdd();
@@ -1657,7 +1782,7 @@
         }
 
         // ===============================================
-        // FILTER LOGBOOK
+        // FILTER & PAGINATION LOGBOOK
         // ===============================================
         function getFilteredLogbook() {
             const searchTerm = document.getElementById('searchLogbook').value.toLowerCase();
@@ -1668,14 +1793,13 @@
             const to = document.getElementById('filterDateTo').value;
 
             return logbook.filter(item => {
-                const uObjS = users.find(u => u.userId === item.userId);
-                const nameS = uObjS ? uObjS.name.toLowerCase() : '';
-                const matchSearch = (item.itemName || '').toLowerCase().includes(searchTerm) || 
-                                    (item.material || '').toLowerCase().includes(searchTerm) || 
-                                    (item.maintenance || '').toLowerCase().includes(searchTerm) || 
-                                    item.userId.toLowerCase().includes(searchTerm) || 
-                                    nameS.includes(searchTerm) || 
-                                    userDisplayName(item.createdBy).toLowerCase().includes(searchTerm) || 
+                const officer = getShiftOfficerSummary(item.date, item.shift);
+                const officerStr = `${officer.name} ${officer.spv} ${item.userId || ''}`.toLowerCase();
+                const matchSearch = (item.itemName || '').toLowerCase().includes(searchTerm) ||
+                                    (item.material || '').toLowerCase().includes(searchTerm) ||
+                                    (item.maintenance || '').toLowerCase().includes(searchTerm) ||
+                                    officerStr.includes(searchTerm) ||
+                                    userDisplayName(item.createdBy).toLowerCase().includes(searchTerm) ||
                                     item.id.toLowerCase().includes(searchTerm);
                 const matchCat = filterCat === "" || item.category === filterCat;
                 const matchStat = filterStat === "" || item.status === filterStat;
@@ -1694,7 +1818,6 @@
             return `${parseInt(day, 10)} ${MONTHS_ID[parseInt(m, 10) - 1]}${withYear}`;
         }
 
-        // Buka atau tutup panel filter (hanya berpengaruh di hape, di layar besar panel selalu tampil)
         function toggleFilterPanel() {
             const panel = document.getElementById('filterPanel');
             const willOpen = panel.classList.contains('hidden');
@@ -1705,7 +1828,6 @@
             btn.classList.toggle('border-blue-300', willOpen);
         }
 
-        // Perbarui badge jumlah filter aktif dan chip ringkasan
         function updateFilterUI() {
             const val = id => document.getElementById(id).value;
             const chips = [];
@@ -1729,6 +1851,7 @@
 
         function clearFilters(ids) {
             ids.split(',').forEach(id => { document.getElementById(id).value = ''; });
+            logVisibleCount = logPageSize;
             renderLogbook();
         }
 
@@ -1737,6 +1860,12 @@
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
+            logVisibleCount = logPageSize;
+            renderLogbook();
+        }
+
+        function loadMoreLogs() {
+            logVisibleCount += logPageSize;
             renderLogbook();
         }
 
@@ -1744,7 +1873,7 @@
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('mainApp').classList.remove('hidden');
             document.getElementById('mainApp').classList.add('flex');
-            
+
             document.getElementById('sessionUserName').innerText = currentUser.name;
             document.getElementById('sessionUserId').innerText = `ID: ${currentUser.userId}`;
 
@@ -1752,8 +1881,8 @@
             populateCategoryDropdowns();
             populateUserIdDropdown();
             populateMaintenanceDropdowns();
-            
-            // Default reset ke tab logbook jika user bukan admin dan posisinya di tab users
+            populateShiftDatalists();
+
             if (currentUser.role !== 'Admin CE') {
                 switchTab('logbook');
             }
@@ -1768,37 +1897,32 @@
             const isAdmin = currentUser.role === 'Admin CE';
             const tabBtnUsers = document.getElementById('tabBtnUsers');
             const btnManageCategory = document.getElementById('btnManageCategory');
-            
+
             if (!isAdmin) {
-                // Sembunyikan akses yang dibatasi untuk user biasa
                 if (tabBtnUsers) tabBtnUsers.classList.add('hidden');
                 if (btnManageCategory) btnManageCategory.classList.add('hidden');
             } else {
-                // Tampilkan semua akses untuk Admin
                 if (tabBtnUsers) tabBtnUsers.classList.remove('hidden');
                 if (btnManageCategory) btnManageCategory.classList.remove('hidden');
             }
         }
 
-        // ===============================================
-        // NAVIGATION
-        // ===============================================
         function switchTab(tabName) {
             if (tabName === 'users' && !isAdminUser()) tabName = 'logbook';
             const tabs = ['logbook', 'shift', 'users', 'report'];
-            const colors = {
-                logbook: 'blue', shift: 'orange', users: 'indigo', report: 'emerald'
-            };
+            const colors = { logbook: 'blue', shift: 'orange', users: 'indigo', report: 'emerald' };
 
             tabs.forEach(t => {
                 const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
                 const view = document.getElementById(`view${t.charAt(0).toUpperCase() + t.slice(1)}`);
                 const actions = document.getElementById(`tabActions${t.charAt(0).toUpperCase() + t.slice(1)}`);
-                
+
                 if (btn) btn.className = "px-3 md:px-4 py-2 text-[11px] md:text-xs font-semibold rounded-t-lg transition flex items-center gap-1.5 md:gap-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 whitespace-nowrap";
-                if(view) view.classList.add('hidden');
-                if(actions) actions.classList.add('hidden');
-                if(actions) actions.classList.remove('flex');
+                if (view) view.classList.add('hidden');
+                if (actions) {
+                    actions.classList.add('hidden');
+                    actions.classList.remove('flex');
+                }
             });
 
             const activeBtn = document.getElementById(`tabBtn${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
@@ -1806,14 +1930,12 @@
             const activeActions = document.getElementById(`tabActions${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
 
             if (activeBtn) activeBtn.className = `px-3 md:px-4 py-2 text-[11px] md:text-xs font-bold rounded-t-lg transition flex items-center gap-1.5 md:gap-2 border-b-2 border-${colors[tabName]}-600 text-${colors[tabName]}-600 bg-white shadow-sm whitespace-nowrap`;
-            
-            if(activeView) activeView.classList.remove('hidden');
-            if(activeActions) {
+            if (activeView) activeView.classList.remove('hidden');
+            if (activeActions) {
                 activeActions.classList.remove('hidden');
                 activeActions.classList.add('flex');
             }
 
-            // switchTab menimpa className tombol (termasuk 'hidden'), jadi terapkan ulang pembatasan
             applyRestrictions();
 
             if (tabName === 'report') renderSummaryReport();
@@ -1842,11 +1964,6 @@
             editingCategoryIndex = -1;
             renderCategoryList();
             openDialog('categoryModal');
-        }
-
-        function closeCategoryModal() {
-            editingCategoryIndex = -1;
-            closeDialog('categoryModal');
         }
 
         let editingCategoryIndex = -1;
@@ -1907,8 +2024,13 @@
                 return;
             }
             categories[index] = newName;
-            // Ikut perbarui semua log yang memakai kategori lama
-            logbook.forEach(item => { if (item.category === oldName) item.category = newName; });
+            dirtyMeta.categories = true;
+            logbook.forEach(item => {
+                if (item.category === oldName) {
+                    item.category = newName;
+                    upsertedLogsMap[item.id] = item;
+                }
+            });
             editingCategoryIndex = -1;
             saveData();
             renderCategoryList();
@@ -1927,6 +2049,7 @@
                 return;
             }
             categories.push(name);
+            dirtyMeta.categories = true;
             input.value = "";
             saveData();
             renderCategoryList();
@@ -1942,6 +2065,7 @@
                 : `Hapus kategori "${name}"?`;
             openConfirmModal(msg, () => {
                 categories.splice(index, 1);
+                dirtyMeta.categories = true;
                 editingCategoryIndex = -1;
                 saveData();
                 renderCategoryList();
@@ -1954,15 +2078,10 @@
         }
 
         // ===============================================
-        // LOGBOOK
+        // LOGBOOK (Warna per shift + otomatis dari Serah Terima Shift)
         // ===============================================
         function populateUserIdDropdown() {
-            const select = document.getElementById('itemUserId');
-            const currentVal = select.value;
-            select.innerHTML = users.filter(u => u.status === 'Aktif').map(u => 
-                `<option value="${u.userId}">${u.name} (${u.userId})</option>`
-            ).join('');
-            if (currentVal) select.value = currentVal;
+            // Dipertahankan agar kompatibel dengan pemanggilan saveData()
         }
 
         const STATUS_LIST = ['Done', 'In Progress', 'Continue', 'Pending', 'Not Started'];
@@ -1976,113 +2095,224 @@
             return 'bg-slate-100 text-slate-600 border-slate-200';
         }
 
+        function syncShiftOfficerPreview() {
+            const d = document.getElementById('itemDate').value || todayLocal();
+            const sh = document.getElementById('itemShift').value || 'Morning Shift';
+            const info = getShiftOfficerSummary(d, sh);
+            const el = document.getElementById('itemShiftOfficerText');
+            if (el) el.innerHTML = info.text;
+        }
+
+        const collapsedLogDates = new Set();
+
+        function toggleDateGroup(dateKey) {
+            if (collapsedLogDates.has(dateKey)) collapsedLogDates.delete(dateKey);
+            else collapsedLogDates.add(dateKey);
+            renderLogbook();
+        }
+
+        function formatDateHeading(dateStr) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+            if (!m) return dateStr || 'Tanpa Tanggal';
+            const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            return `${days[d.getDay()]}, ${parseInt(m[3], 10)} ${MONTHS_FULL[parseInt(m[2], 10) - 1]} ${m[1]} (${dateStr})`;
+        }
+
         function renderLogbook() {
             const filtered = getFilteredLogbook();
             updateFilterUI();
-            document.getElementById('logCount').innerText = filtered.length === logbook.length
-                ? `${logbook.length} log`
-                : `Menampilkan ${filtered.length} dari ${logbook.length} log`;
 
             const tbody = document.getElementById('logbookTableBody');
             const cards = document.getElementById('logbookCards');
             const emptyState = document.getElementById('emptyLogbook');
+            const pagerWrap = document.getElementById('logbookPagination');
+            const pageInfo = document.getElementById('logbookPageInfo');
+            const btnMore = document.getElementById('btnLoadMoreLogs');
 
             if (filtered.length === 0) {
                 tbody.innerHTML = '';
                 cards.innerHTML = '';
+                pagerWrap.classList.add('hidden');
                 emptyState.classList.remove('hidden');
+                document.getElementById('logCount').innerText = '0 log';
                 return;
             }
             emptyState.classList.add('hidden');
 
+            const sorted = filtered.slice().sort((a, b) => {
+                const dc = (b.date || '').localeCompare(a.date || '');
+                if (dc !== 0) return dc;
+                return (b.id || '').localeCompare(a.id || '');
+            });
+
+            const visible = sorted.slice(0, logVisibleCount);
+            document.getElementById('logCount').innerText = filtered.length === logbook.length
+                ? `${logbook.length} log (menampilkan ${visible.length})`
+                : `Menampilkan ${visible.length} dari ${filtered.length} hasil filter (total ${logbook.length} log)`;
+
+            if (sorted.length > logPageSize) {
+                pagerWrap.classList.remove('hidden');
+                pageInfo.innerText = `Menampilkan ${visible.length} dari ${sorted.length} log`;
+                btnMore.classList.toggle('hidden', visible.length >= sorted.length);
+            } else {
+                pagerWrap.classList.add('hidden');
+            }
+
+            // Kelompokkan log yang tampil per tanggal (urutan tanggal tetap terbaru -> terlama)
+            const groups = [];
+            const groupMap = {};
+            visible.forEach(item => {
+                const dk = item.date || 'Tanpa Tanggal';
+                if (!groupMap[dk]) {
+                    groupMap[dk] = { date: dk, items: [] };
+                    groups.push(groupMap[dk]);
+                }
+                groupMap[dk].items.push(item);
+            });
+
             const isAdmin = isAdminUser();
-            const sorted = filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
             const newBadge = '<span class="ml-1 bg-amber-400 text-white text-[9px] font-bold px-1.5 py-0.5 rounded align-middle">BARU</span>';
 
-            tbody.innerHTML = sorted.map(item => {
-                const uObj = users.find(u => u.userId === item.userId);
-                const uName = uObj ? uObj.name : item.userId;
-                const creator = userDisplayName(item.createdBy);
-                const isNew = newLogIds.has(item.id);
-                const deleteAction = isAdmin 
-                    ? `<button onclick="deleteItem('${item.id}')" class="text-red-500 hover:text-red-700 mx-1 p-1" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>` 
-                    : '';
+            tbody.innerHTML = groups.map(grp => {
+                const isCollapsed = collapsedLogDates.has(grp.date);
+                const chevron = isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down';
+                const shiftCounts = {};
+                grp.items.forEach(x => {
+                    const sn = x.shift || 'Morning Shift';
+                    shiftCounts[sn] = (shiftCounts[sn] || 0) + 1;
+                });
+                const shiftSummaryHtml = Object.entries(shiftCounts).map(([sn, cnt]) => {
+                    const sb = SHIFT_BADGE[sn] || 'bg-slate-100 text-slate-700 border-slate-200';
+                    return `<span class="px-2 py-0.5 rounded text-[10px] font-bold border ${sb}">${escapeHtml(sn)}: ${cnt}</span>`;
+                }).join('');
+
+                const rowsHtml = isCollapsed ? '' : grp.items.map(item => {
+                    const shiftName = item.shift || 'Morning Shift';
+                    const rowTone = SHIFT_ROW_TINT[shiftName] || 'hover:bg-slate-50';
+                    const shiftBadge = SHIFT_BADGE[shiftName] || 'bg-slate-100 text-slate-700 border-slate-200';
+                    const officer = getShiftOfficerSummary(item.date, shiftName);
+                    const creator = userDisplayName(item.createdBy);
+                    const isNew = newLogIds.has(item.id);
+                    const deleteAction = isAdmin
+                        ? `<button onclick="deleteItem('${item.id}')" class="text-red-500 hover:text-red-700 mx-1 p-1" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>`
+                        : '';
+
+                    return `
+                        <tr class="transition group ${rowTone} ${isNew ? 'ring-1 ring-inset ring-amber-300' : ''}">
+                            <td class="px-4 py-3 font-medium">${escapeHtml(item.date)}</td>
+                            <td class="px-4 py-3 font-medium text-slate-800 whitespace-normal min-w-[200px]">
+                                ${escapeHtml(item.itemName)}${isNew ? newBadge : ''}
+                                ${item.material ? `<div class="text-[10px] text-slate-500 font-normal mt-0.5"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>${escapeHtml(item.material)}</div>` : ''}
+                            </td>
+                            <td class="px-4 py-3"><span class="bg-white/80 text-slate-700 border border-slate-200 px-2 py-0.5 rounded text-[10px] font-bold uppercase">${escapeHtml(item.category)}</span></td>
+                            <td class="px-4 py-3 text-slate-600">${item.maintenance ? escapeHtml(item.maintenance) : '<span class="text-slate-400">-</span>'}</td>
+                            <td class="px-4 py-3"><span class="px-2 py-1 rounded-md text-[11px] font-bold border ${shiftBadge}">${escapeHtml(shiftName)}</span></td>
+                            <td class="px-4 py-3 text-slate-700">
+                                ${officer.name ? `<span class="font-semibold">${escapeHtml(officer.name)}</span>` : '<span class="text-slate-400 italic">Belum diisi</span>'}
+                                ${officer.spv && officer.spv !== '-' ? `<div class="text-[10px] text-slate-500">SPV: ${escapeHtml(officer.spv)}</div>` : ''}
+                            </td>
+                            <td class="px-4 py-3">
+                                ${creator ? `<span class="font-medium text-slate-700">${escapeHtml(creator)}</span>` : '<span class="text-slate-400">-</span>'}
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-1 rounded-md text-[11px] font-bold border ${getStatusColor(item.status)}">${escapeHtml(item.status)}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                <button onclick="editItem('${item.id}')" class="text-blue-600 hover:text-blue-800 mx-1 p-1" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                ${deleteAction}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
                 return `
-                    <tr class="hover:bg-slate-50 transition group ${isNew ? 'bg-amber-50' : ''}">
-                        <td class="px-4 py-3">${item.date}</td>
-                        <td class="px-4 py-3 font-medium text-slate-800 whitespace-normal min-w-[200px]">
-                            ${escapeHtml(item.itemName)}${isNew ? newBadge : ''}
-                            ${item.material ? `<div class="text-[10px] text-slate-400 font-normal mt-0.5"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>${escapeHtml(item.material)}</div>` : ''}
-                        </td>
-                        <td class="px-4 py-3"><span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] font-bold uppercase">${escapeHtml(item.category)}</span></td>
-                        <td class="px-4 py-3 text-slate-600">${item.maintenance ? escapeHtml(item.maintenance) : '<span class="text-slate-300">-</span>'}</td>
-                        <td class="px-4 py-3 text-slate-600">${escapeHtml(item.shift || '-')}</td>
-                        <td class="px-4 py-3">
-                            <div class="flex items-center gap-1.5">
-                                <div class="w-5 h-5 rounded bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[10px]">${escapeHtml(uName.charAt(0))}</div>
-                                <span class="truncate max-w-[120px]">${escapeHtml(uName)}</span>
-                            </div>
-                        </td>
-                        <td class="px-4 py-3">
-                            ${creator ? `<span class="font-medium text-slate-700">${escapeHtml(creator)}</span>` : '<span class="text-slate-300" title="Tidak tercatat (data lama)">-</span>'}
-                        </td>
-                        <td class="px-4 py-3">
-                            <span class="px-2 py-1 rounded-md text-[11px] font-bold border ${getStatusColor(item.status)}">${escapeHtml(item.status)}</span>
-                        </td>
-                        <td class="px-4 py-3 text-right md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                            <button onclick="editItem('${item.id}')" class="text-blue-500 hover:text-blue-700 mx-1 p-1" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                            ${deleteAction}
-                        </td>
-                    </tr>
+                    <tbody class="border-t-2 border-slate-300 divide-y divide-slate-200/70">
+                        <tr class="bg-slate-100/90">
+                            <td colspan="9" class="px-3 py-2">
+                                <button type="button" aria-expanded="${!isCollapsed}" onclick="toggleDateGroup('${escapeHtml(grp.date)}')"
+                                    class="w-full flex items-center justify-between gap-3 text-left px-1 py-0.5 rounded hover:bg-slate-200/60 transition">
+                                    <span class="flex items-center gap-2 font-bold text-slate-800 text-xs">
+                                        <i class="fa-solid ${chevron} text-slate-500 w-3.5"></i>
+                                        <i class="fa-regular fa-calendar-days text-blue-600"></i>
+                                        <span>${escapeHtml(formatDateHeading(grp.date))}</span>
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-[10px] font-bold">${grp.items.length} log</span>
+                                    </span>
+                                    <span class="flex items-center gap-1.5 flex-wrap">${shiftSummaryHtml}</span>
+                                </button>
+                            </td>
+                        </tr>
+                        ${rowsHtml}
+                    </tbody>
                 `;
             }).join('');
 
-            cards.innerHTML = sorted.map(item => {
-                const uObj = users.find(u => u.userId === item.userId);
-                const uName = uObj ? uObj.name : item.userId;
-                const creator = userDisplayName(item.createdBy);
-                const isNew = newLogIds.has(item.id);
-                const deleteBtn = isAdmin
-                    ? `<button onclick="deleteItem('${item.id}')" class="w-10 h-10 rounded-lg bg-red-50 text-red-500 flex items-center justify-center" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>`
-                    : '';
-                return `
-                    <div class="bg-white border ${isNew ? 'border-amber-300 bg-amber-50' : 'border-slate-200'} rounded-xl p-3 shadow-sm">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="font-semibold text-slate-800 text-sm break-words">${escapeHtml(item.itemName)}${isNew ? newBadge : ''}</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${item.date}${item.shift ? ' &bull; ' + escapeHtml(item.shift) : ''}</p>
+            cards.innerHTML = groups.map(grp => {
+                const isCollapsed = collapsedLogDates.has(grp.date);
+                const chevron = isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down';
+                const groupCardsHtml = isCollapsed ? '' : grp.items.map(item => {
+                    const shiftName = item.shift || 'Morning Shift';
+                    const cardTone = SHIFT_CARD_TINT[shiftName] || 'bg-white border-slate-200';
+                    const shiftBadge = SHIFT_BADGE[shiftName] || 'bg-slate-100 text-slate-700 border-slate-200';
+                    const officer = getShiftOfficerSummary(item.date, shiftName);
+                    const creator = userDisplayName(item.createdBy);
+                    const isNew = newLogIds.has(item.id);
+                    const deleteBtn = isAdmin
+                        ? `<button onclick="deleteItem('${item.id}')" class="w-10 h-10 rounded-lg bg-red-50 text-red-500 flex items-center justify-center" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>`
+                        : '';
+
+                    return `
+                        <div class="border ${cardTone} ${isNew ? 'ring-2 ring-amber-300' : ''} rounded-xl p-3 shadow-sm">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-slate-800 text-sm break-words">${escapeHtml(item.itemName)}${isNew ? newBadge : ''}</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(item.date)}</p>
+                                </div>
+                                <span class="shrink-0 px-2 py-1 rounded-md text-[11px] font-bold border ${getStatusColor(item.status)}">${escapeHtml(item.status)}</span>
                             </div>
-                            <span class="shrink-0 px-2 py-1 rounded-md text-[11px] font-bold border ${getStatusColor(item.status)}">${escapeHtml(item.status)}</span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2 mt-2 text-[11px]">
-                            <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] font-bold uppercase">${escapeHtml(item.category)}</span>
-                            ${item.maintenance ? `<span class="bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded text-[10px] font-bold">${escapeHtml(item.maintenance)}</span>` : ''}
-                        </div>
-                        ${item.material ? `<p class="text-[11px] text-slate-500 mt-2"><i class="fa-solid fa-screwdriver-wrench mr-1 text-slate-400"></i>${escapeHtml(item.material)}</p>` : ''}
-                        ${item.remarks ? `<p class="text-[11px] text-slate-500 mt-1 line-clamp-2"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${escapeHtml(item.remarks)}</p>` : ''}
-                        <p class="text-[11px] text-slate-500 mt-2"><i class="fa-solid fa-user-pen mr-1 text-slate-400"></i>Diisi oleh ${creator ? `<span class="font-semibold text-slate-700">${escapeHtml(creator)}</span>` : '<span class="text-slate-400">-</span>'}</p>
-                        <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <div class="w-6 h-6 rounded bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[11px] shrink-0">${escapeHtml(uName.charAt(0))}</div>
-                                <span class="truncate text-xs text-slate-600"><span class="text-[10px] text-slate-400 uppercase mr-1">PIC</span>${escapeHtml(uName)}</span>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-2 text-[11px]">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${shiftBadge}">${escapeHtml(shiftName)}</span>
+                                <span class="bg-white/80 text-slate-700 border border-slate-200 px-2 py-0.5 rounded text-[10px] font-bold uppercase">${escapeHtml(item.category)}</span>
+                                ${item.maintenance ? `<span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded text-[10px] font-bold">${escapeHtml(item.maintenance)}</span>` : ''}
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
+                            ${item.material ? `<p class="text-[11px] text-slate-600 mt-2"><i class="fa-solid fa-screwdriver-wrench mr-1 text-slate-400"></i>${escapeHtml(item.material)}</p>` : ''}
+                            ${item.remarks ? `<p class="text-[11px] text-slate-600 mt-1 line-clamp-2"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${escapeHtml(item.remarks)}</p>` : ''}
+                            <p class="text-[11px] text-slate-600 mt-2"><i class="fa-solid fa-user-check mr-1 text-slate-400"></i>Petugas Shift: ${officer.text}</p>
+                            <p class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-user-pen mr-1 text-slate-400"></i>Diisi oleh ${creator ? `<span class="font-semibold text-slate-700">${escapeHtml(creator)}</span>` : '<span class="text-slate-400">-</span>'}</p>
+                            <div class="flex justify-end gap-2 mt-3 pt-2.5 border-t border-slate-200/70">
                                 <button onclick="editItem('${item.id}')" class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center" title="Edit"><i class="fa-solid fa-pen"></i></button>
                                 ${deleteBtn}
                             </div>
                         </div>
-                    </div>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-2">
+                        <button type="button" aria-expanded="${!isCollapsed}" onclick="toggleDateGroup('${escapeHtml(grp.date)}')"
+                            class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-white border border-slate-200 text-left">
+                            <span class="flex items-center gap-2 font-bold text-slate-800 text-xs min-w-0">
+                                <i class="fa-solid ${chevron} text-slate-500 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(formatDateHeading(grp.date))}</span>
+                            </span>
+                            <span class="shrink-0 bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-[10px] font-bold">${grp.items.length} log</span>
+                        </button>
+                        ${groupCardsHtml ? `<div class="space-y-2.5">${groupCardsHtml}</div>` : ''}
+                    </section>
                 `;
             }).join('');
         }
 
-        function filterLogbook() { renderLogbook(); }
+        function filterLogbook() {
+            logVisibleCount = logPageSize;
+            renderLogbook();
+        }
 
         function openItemModal(id = null) {
             const form = document.getElementById('itemForm');
             form.reset();
             const modalTitle = document.getElementById('itemModalTitle');
-            
+
             if (id) {
                 modalTitle.innerHTML = '<i class="fa-solid fa-pen-to-square text-blue-200"></i><span>Edit Log Item</span>';
                 const item = logbook.find(i => i.id === id);
@@ -2094,44 +2324,46 @@
                     document.getElementById('itemCategory').value = item.category;
                     if (item.maintenance && !maintenanceItems.some(m => normKey(m) === normKey(item.maintenance))) {
                         maintenanceItems.push(item.maintenance);
+                        dirtyMeta.maintenance = true;
                         populateMaintenanceDropdowns();
                     }
                     const mMatch = maintenanceItems.find(m => normKey(m) === normKey(item.maintenance || ''));
                     document.getElementById('itemMaintenance').value = mMatch || '';
                     document.getElementById('itemName').value = item.itemName;
                     document.getElementById('itemStatus').value = item.status;
-                    document.getElementById('itemUserId').value = item.userId;
                     document.getElementById('itemRemarks').value = item.remarks || '';
                 }
             } else {
                 modalTitle.innerHTML = '<i class="fa-solid fa-file-pen text-blue-200"></i><span>Tambah Log Baru</span>';
                 document.getElementById('itemId').value = '';
                 document.getElementById('itemDate').value = todayLocal();
-                // PIC otomatis diisi akun yang sedang login (jika terdaftar sebagai user aktif)
-                const picSel = document.getElementById('itemUserId');
-                if (currentUser && [...picSel.options].some(o => o.value === currentUser.userId)) picSel.value = currentUser.userId;
+                document.getElementById('itemShift').value = 'Morning Shift';
             }
             hideMaintenanceAdd();
+            syncShiftOfficerPreview();
             openDialog('itemModal');
         }
-
-        function closeItemModal() { closeDialog('itemModal'); }
 
         function saveItem(e) {
             e.preventDefault();
             const id = document.getElementById('itemId').value;
             const prevItem = id ? logbook.find(i => i.id === id) : null;
+            const dateVal = document.getElementById('itemDate').value;
+            const shiftVal = document.getElementById('itemShift').value;
+            const shiftRec = shiftReports.find(r => r.key === `${dateVal}|${shiftVal}`);
+            const derivedPic = (shiftRec && shiftRec.name) ? shiftRec.name : (prevItem ? (prevItem.userId || '') : '');
+
             const newItem = {
                 id: id || newLogId(),
-                date: document.getElementById('itemDate').value,
-                shift: document.getElementById('itemShift').value,
+                date: dateVal,
+                shift: shiftVal,
                 material: document.getElementById('itemMaterial').value.trim(),
                 category: document.getElementById('itemCategory').value,
                 maintenance: document.getElementById('itemMaintenance').value,
                 createdBy: prevItem ? (prevItem.createdBy || '') : (currentUser ? currentUser.userId : ''),
                 itemName: document.getElementById('itemName').value.trim(),
                 status: document.getElementById('itemStatus').value,
-                userId: document.getElementById('itemUserId').value,
+                userId: derivedPic,
                 remarks: document.getElementById('itemRemarks').value
             };
 
@@ -2144,9 +2376,11 @@
                 showToast("Item baru ditambahkan", "success");
             }
 
+            // Simpan hanya item ini ke delta antrean
+            upsertedLogsMap[newItem.id] = newItem;
             saveData();
             renderLogbook();
-            closeItemModal();
+            forceCloseDialog('itemModal');
         }
 
         function editItem(id) { openItemModal(id); }
@@ -2155,7 +2389,8 @@
             if (!isAdminUser()) return;
             openConfirmModal("Hapus item logbook ini secara permanen?", () => {
                 logbook = logbook.filter(i => i.id !== id);
-                deletedLogIds.push(id);
+                delete upsertedLogsMap[id];
+                if (!deletedLogIds.includes(id)) deletedLogIds.push(id);
                 saveData();
                 renderLogbook();
                 showToast("Item dihapus", "info");
@@ -2163,7 +2398,7 @@
         }
 
         // ===============================================
-        // USERS
+        // USERS & RESET PASSWORD DEFAULT (user123)
         // ===============================================
         function renderUsers() {
             if (!isAdminUser()) return;
@@ -2179,8 +2414,8 @@
                     <td class="px-4 py-3 text-slate-500 text-[11px]">${escapeHtml(u.dept || '-')}</td>
                     <td class="px-4 py-3">${badge(u)}</td>
                     <td class="px-4 py-3 text-right md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                        <button onclick="editUser('${u.userId}')" class="text-indigo-500 hover:text-indigo-700 mx-1 p-1"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteUser('${u.userId}')" class="text-red-500 hover:text-red-700 mx-1 p-1"><i class="fa-solid fa-trash-can"></i></button>
+                        <button onclick="editUser('${escapeHtml(u.userId)}')" class="text-indigo-500 hover:text-indigo-700 mx-1 p-1" title="Edit User"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteUser('${escapeHtml(u.userId)}')" class="text-red-500 hover:text-red-700 mx-1 p-1" title="Hapus User"><i class="fa-solid fa-trash-can"></i></button>
                     </td>
                 </tr>
             `).join('');
@@ -2196,8 +2431,8 @@
                     </div>
                     <p class="text-[11px] text-slate-500 mt-2">${escapeHtml(u.role)} &bull; ${escapeHtml(u.dept || '-')}</p>
                     <div class="flex justify-end gap-2 mt-3 pt-2.5 border-t border-slate-100">
-                        <button onclick="editUser('${u.userId}')" class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteUser('${u.userId}')" class="w-10 h-10 rounded-lg bg-red-50 text-red-500 flex items-center justify-center"><i class="fa-solid fa-trash-can"></i></button>
+                        <button onclick="editUser('${escapeHtml(u.userId)}')" class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center" title="Edit User"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteUser('${escapeHtml(u.userId)}')" class="w-10 h-10 rounded-lg bg-red-50 text-red-500 flex items-center justify-center" title="Hapus User"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 </div>
             `).join('');
@@ -2209,13 +2444,15 @@
             form.reset();
             const modalTitle = document.getElementById('userModalTitle');
             const uidInput = document.getElementById('formUserId');
-            
+            const resetSec = document.getElementById('resetPasswordSection');
+
             if (userId) {
                 modalTitle.innerHTML = '<i class="fa-solid fa-user-pen text-indigo-200"></i><span>Edit User</span>';
                 document.getElementById('userFormMode').value = 'edit';
                 uidInput.readOnly = true;
                 uidInput.classList.add('bg-slate-100', 'text-slate-500');
-                
+                resetSec.classList.remove('hidden');
+
                 const user = users.find(u => u.userId === userId);
                 if (user) {
                     uidInput.value = user.userId;
@@ -2228,24 +2465,47 @@
                 document.getElementById('userFormMode').value = 'add';
                 uidInput.readOnly = false;
                 uidInput.classList.remove('bg-slate-100', 'text-slate-500');
+                resetSec.classList.add('hidden');
             }
             openDialog('userModal');
         }
 
-        function closeUserModal() { closeDialog('userModal'); }
+        function triggerResetPassword() {
+            if (!isAdminUser()) return;
+            const targetUid = document.getElementById('formUserId').value.trim();
+            if (!targetUid) return;
+            openConfirmModal(
+                `Reset password untuk User ID "${targetUid}" menjadi default "user123"?`,
+                () => {
+                    setSaveStatus('saving');
+                    google.script.run
+                        .withSuccessHandler(() => {
+                            setSaveStatus('saved');
+                            showToast(`Password ${targetUid} di-reset ke "user123"`, 'success');
+                        })
+                        .withFailureHandler(err => {
+                            setSaveStatus('error');
+                            handleServerError(err, 'Gagal reset password: ');
+                        })
+                        .resetUserPassword(currentUser.token, targetUid);
+                },
+                'Reset Password User',
+                'Ya, Reset'
+            );
+        }
 
         function saveUser(e) {
             e.preventDefault();
             if (!isAdminUser()) return;
             const mode = document.getElementById('userFormMode').value;
             const uid = document.getElementById('formUserId').value.trim().toUpperCase();
-            
+
             const existing = users.find(u => u.userId.toUpperCase() === uid);
             const userData = {
                 userId: existing ? existing.userId : uid,
                 name: document.getElementById('formUserName').value.trim(),
                 role: document.getElementById('formUserRole').value,
-                dept: existing ? existing.dept : "Engineering", // departemen lama dipertahankan saat edit
+                dept: existing ? existing.dept : "Engineering",
                 status: document.getElementById('formUserStatus').value
             };
 
@@ -2262,16 +2522,17 @@
                 showToast("Data user diperbarui", "success");
             }
 
+            dirtyMeta.users = true;
             saveData();
             renderUsers();
-            closeUserModal();
+            forceCloseDialog('userModal');
         }
 
         function editUser(uid) { openUserModal(uid); }
 
         function deleteUser(uid) {
             if (!isAdminUser()) return;
-            if (uid === 'CE-ADMIN-01') {
+            if (uid.toLowerCase() === 'admin_ce') {
                 showToast("Tidak dapat menghapus Master Admin", "error");
                 return;
             }
@@ -2281,6 +2542,7 @@
             }
             openConfirmModal(`Hapus User ID ${uid}?`, () => {
                 users = users.filter(u => u.userId !== uid);
+                dirtyMeta.users = true;
                 saveData();
                 renderUsers();
                 showToast("User dihapus", "info");
@@ -2293,7 +2555,6 @@
         const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
         let reportMode = 'month';
 
-        // Daftar tahun diambil dari data log (ditambah tahun berjalan), terbaru di atas
         function updateReportYears() {
             const sel = document.getElementById('reportYear');
             const cur = sel.value;
@@ -2307,7 +2568,6 @@
             }
         }
 
-        // Pilih tampilan laporan: per bulan (bulan + tahun) atau per tahun (satu tahun penuh)
         function setReportMode(mode) {
             reportMode = mode === 'year' ? 'year' : 'month';
             const isMonth = reportMode === 'month';
@@ -2363,7 +2623,6 @@
             document.getElementById('reportTopCategory').innerText = topCat;
             document.getElementById('reportTopCatCount').innerText = `${topCatCount} Pekerjaan`;
 
-            // Maintenance Trend (Top 10)
             const mMap = {};
             filteredData.forEach(i => { if (i.maintenance) mMap[i.maintenance] = (mMap[i.maintenance] || 0) + 1; });
             const mTop = Object.entries(mMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -2378,9 +2637,8 @@
                         <span class="w-8 font-bold text-slate-700">${n}</span>
                     </div>`).join('');
 
-            // Status Breakdown
             document.getElementById('reportStatusBreakdown').innerHTML = `
-${STATUS_LIST.map(st => {
+                ${STATUS_LIST.map(st => {
                     const n = filteredData.filter(i => i.status === st).length;
                     const pct = total > 0 ? Math.round((n / total) * 100) : 0;
                     return `<div>
@@ -2390,37 +2648,35 @@ ${STATUS_LIST.map(st => {
                 }).join('')}
             `;
 
-            // Cat Breakdown
             const catContainer = document.getElementById('reportCategoryBreakdown');
-            if(Object.keys(catMap).length === 0) catContainer.innerHTML = '<p class="text-slate-400 italic">Tidak ada data.</p>';
-            else catContainer.innerHTML = Object.keys(catMap).sort((a,b)=>catMap[b]-catMap[a]).map(c => `
+            if (Object.keys(catMap).length === 0) catContainer.innerHTML = '<p class="text-slate-400 italic">Tidak ada data.</p>';
+            else catContainer.innerHTML = Object.keys(catMap).sort((a, b) => catMap[b] - catMap[a]).map(c => `
                 <div>
                     <div class="flex justify-between mb-1 text-[11px] font-medium text-slate-700">
                         <span>${escapeHtml(c)}</span><span>${catMap[c]}</span>
                     </div>
-                    <div class="w-full bg-slate-100 rounded-full h-1.5"><div class="bg-indigo-500 h-1.5 rounded-full" style="width: ${Math.round((catMap[c]/total)*100)}%"></div></div>
+                    <div class="w-full bg-slate-100 rounded-full h-1.5"><div class="bg-indigo-500 h-1.5 rounded-full" style="width: ${Math.round((catMap[c] / total) * 100)}%"></div></div>
                 </div>
             `).join('');
 
-            // User Breakdown
-            const userMap = {};
-            filteredData.forEach(i => { userMap[i.userId] = (userMap[i.userId] || 0) + 1; });
+            const picMap = {};
+            filteredData.forEach(i => {
+                const off = getShiftOfficerSummary(i.date, i.shift);
+                const label = off.name || (i.userId ? resolvePersonLabel(i.userId) : 'Belum Tercatat');
+                picMap[label] = (picMap[label] || 0) + 1;
+            });
             const userContainer = document.getElementById('reportUserBreakdown');
-            if(Object.keys(userMap).length === 0) userContainer.innerHTML = '<p class="text-slate-400 italic">Tidak ada data.</p>';
-            else userContainer.innerHTML = Object.keys(userMap).sort((a,b)=>userMap[b]-userMap[a]).map(uid => {
-                const u = users.find(x => x.userId === uid);
-                const name = u ? u.name : uid;
-                return `
+            if (Object.keys(picMap).length === 0) userContainer.innerHTML = '<p class="text-slate-400 italic">Tidak ada data.</p>';
+            else userContainer.innerHTML = Object.keys(picMap).sort((a, b) => picMap[b] - picMap[a]).map(label => `
                 <div class="flex items-center justify-between p-2 bg-slate-50 rounded border border-slate-100 mb-1.5">
                     <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 rounded bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold">${escapeHtml(name.charAt(0))}</div>
-                        <div class="leading-tight"><p class="text-[11px] font-bold text-slate-700">${escapeHtml(name)}</p><p class="text-[9px] text-slate-500 font-mono">${escapeHtml(uid)}</p></div>
+                        <div class="w-6 h-6 rounded bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold">${escapeHtml(label.charAt(0))}</div>
+                        <p class="text-[11px] font-bold text-slate-700">${escapeHtml(label)}</p>
                     </div>
-                    <span class="font-bold text-emerald-700 text-xs">${userMap[uid]} Log</span>
-                </div>`
-            }).join('');
+                    <span class="font-bold text-emerald-700 text-xs">${picMap[label]} Log</span>
+                </div>
+            `).join('');
 
-            // Monthly Table
             const y = selectedYear;
             const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
             let htmlTable = "";
@@ -2429,45 +2685,46 @@ ${STATUS_LIST.map(st => {
                 const mItems = logbook.filter(i => i.date && i.date.startsWith(`${y}-${mst}`));
                 htmlTable += `
                     <tr class="hover:bg-slate-50 ${byMonth && mst === selectedMonth ? 'bg-blue-50 font-semibold' : ''}">
-                        <td class="p-2">${months[m-1]} ${y}</td>
+                        <td class="p-2">${months[m - 1]} ${y}</td>
                         <td class="p-2 text-center font-medium">${mItems.length}</td>
-                        <td class="p-2 text-center text-emerald-600">${mItems.filter(i=>i.status==='Done').length}</td>
-                        <td class="p-2 text-center text-amber-600">${mItems.filter(i=>i.status!=='Done').length}</td>
+                        <td class="p-2 text-center text-emerald-600">${mItems.filter(i => i.status === 'Done').length}</td>
+                        <td class="p-2 text-center text-amber-600">${mItems.filter(i => i.status !== 'Done').length}</td>
                     </tr>`;
             }
             document.getElementById('reportMonthlyTableBody').innerHTML = htmlTable;
         }
 
         // ===============================================
-        // UTILS
+        // CSV EXPORT
         // ===============================================
-        // Export mengikuti filter yang sedang aktif di Kelola Logbook
         function exportToCSV() {
             const rows = getFilteredLogbook();
             if (rows.length === 0) {
                 showToast("Tidak ada data untuk di-export", "error");
                 return;
             }
-            // Tanda kutip ganda di-escape, dan sel yang diawali = + - @ diberi petik agar tidak dibaca sebagai rumus
             const q = v => {
                 let t = String(v === null || v === undefined ? '' : v).replace(/\r?\n/g, ' ');
                 if (/^[=+\-@]/.test(t)) t = "'" + t;
                 return '"' + t.replace(/"/g, '""') + '"';
             };
-            const header = ['ID Log', 'Tanggal', 'Shift', 'Deskripsi Pekerjaan', 'Kategori', 'Maintenance', 'PIC', 'Diisi Oleh', 'Status', 'Material', 'Catatan'];
+            const header = ['ID Log', 'Tanggal', 'Shift', 'Deskripsi Pekerjaan', 'Kategori', 'Maintenance', 'Petugas Shift (Name & SPV)', 'Diisi Oleh', 'Status', 'Material', 'Catatan'];
             const lines = [header.join(',')];
             rows.forEach(r => {
-                const u = users.find(x => x.userId === r.userId);
-                const pic = u ? u.name : r.userId;
-                lines.push([q(r.id), q(r.date), q(r.shift), q(r.itemName), q(r.category), q(r.maintenance), q(pic), q(userDisplayName(r.createdBy)), q(r.status), q(r.material), q(r.remarks)].join(','));
+                const off = getShiftOfficerSummary(r.date, r.shift);
+                const picText = [off.name, off.spv && off.spv !== '-' ? `SPV: ${off.spv}` : ''].filter(Boolean).join(' | ');
+                lines.push([q(r.id), q(r.date), q(r.shift), q(r.itemName), q(r.category), q(r.maintenance), q(picText), q(userDisplayName(r.createdBy)), q(r.status), q(r.material), q(r.remarks)].join(','));
             });
             const csv = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.setAttribute("href", 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
-            link.setAttribute("download", `Logbook_Export_${todayLocal()}.csv`);
+            link.href = url;
+            link.download = `Logbook_Export_${todayLocal()}.csv`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast(`Berhasil mendownload CSV (${rows.length} baris)`, "success");
         }
     </script>

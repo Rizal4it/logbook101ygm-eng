@@ -1,44 +1,36 @@
 /**
- * LOG BOOK ENG
- * Menyimpan data aplikasi ke Google Spreadsheet (sheet: Users, Categories, Logbook).
- * Sheet dibuat otomatis saat data pertama kali disimpan. Tidak perlu setup manual.
- *
- * Keamanan:
- * - Login diverifikasi di server. Password disimpan sebagai hash SHA-256, bukan teks asli.
- * - Setelah login, server memberi token sesi (berlaku 6 jam).
- * - Hanya Admin CE yang boleh mengubah daftar User dan Kategori. 
- * - Permintaan dari akun biasa
- *   untuk mengubah dua hal itu diabaikan oleh server.
+ * ENGINEERING DEPARTMENT LOG BOOK - 1O1 Style Yogyakarta Malioboro
+ * Menyimpan data aplikasi ke Google Spreadsheet.
  */
 
 const ADMIN_ID = 'admin_ce';
-const DEFAULT_ADMIN_PASSWORD = 'admin123';  // dipakai sampai admin mengganti password
-const DEFAULT_USER_PASSWORD = 'user123';    // password awal untuk user baru / hash kosong
-const SESSION_SECONDS = 21600;              // 6 jam (batas maksimum CacheService)
+const DEFAULT_ADMIN_PASSWORD = 'admin123';
+const DEFAULT_USER_PASSWORD = 'user123';
+const SESSION_SECONDS = 7200; // 2 jam (7200 detik)
 
 const TABLES = {
-  categories: { sheet: 'Categories', headers: ['Kategori'] },
-  users:      { sheet: 'Users',      headers: ['UserID', 'Nama', 'Role', 'Departemen', 'Status', 'PasswordHash'] },
-  logbook:    { sheet: 'Logbook',    headers: ['ID', 'Tanggal', 'NamaPekerjaan', 'Kategori', 'UserID', 'Status', 'Catatan', 'Shift', 'Material', 'Maintenance', 'DiisiOleh'],
-                labels: { NamaPekerjaan: 'Deskripsi Pekerjaan', UserID: 'PIC', DiisiOleh: 'Diisi Oleh' } },
+  categories:  { sheet: 'Categories', headers: ['Kategori'] },
+  users:       { sheet: 'Users',      headers: ['UserID', 'Nama', 'Role', 'StatusKaryawan', 'Departemen', 'Status', 'PasswordHash'],
+                 labels: { StatusKaryawan: 'Status Karyawan' } },
+  logbook:     { sheet: 'Logbook',    headers: ['ID', 'Tanggal', 'NamaPekerjaan', 'Kategori', 'UserID', 'Status', 'Catatan', 'Shift', 'Material', 'Maintenance', 'DiisiOleh'],
+                 labels: { NamaPekerjaan: 'Deskripsi Pekerjaan', UserID: 'PIC', DiisiOleh: 'Diisi Oleh' } },
   maintenance: { sheet: 'Maintenance', headers: ['Maintenance'] },
-  // Serah terima shift: satu baris untuk setiap tanggal dan shift, dipakai bersama semua akun
-  shifts:     { sheet: 'SerahTerimaShift',
-                headers: ['Key', 'Tanggal', 'Shift', 'Nama', 'SPV', 'Tools', 'HandOver', 'Kunci', 'Kebersihan', 'DiubahOleh', 'DiubahPada'],
-                labels: { Key: 'Kunci Data', Nama: 'Name', SPV: 'SPV/Leader Incharge', HandOver: 'Hand Over To',
-                          Kunci: 'Kunci Operasional', DiubahOleh: 'Diubah Oleh', DiubahPada: 'Diubah Pada' } }
+  shifts:      { sheet: 'SerahTerimaShift',
+                 headers: ['Key', 'Tanggal', 'Shift', 'Nama', 'SPV', 'Tools', 'HandOver', 'Kunci', 'Kebersihan', 'DiubahOleh', 'DiubahPada'],
+                 labels: { Key: 'Kunci Data', Nama: 'Name', SPV: 'SPV/Leader Incharge', HandOver: 'Hand Over To',
+                           Kunci: 'Kunci Operasional', DiubahOleh: 'Diubah Oleh', DiubahPada: 'Diubah Pada' } }
 };
+
 const SHIFT_NAMES = ['Morning Shift', 'Middle Shift', 'Evening Shift', 'Night Shift'];
-// Kolom yang boleh diubah dari browser (nama di aplikasi -> judul internal di sheet)
 const SHIFT_FIELDS = { name: 'Nama', spv: 'SPV', tools: 'Tools', handOver: 'HandOver', keys: 'Kunci', clean: 'Kebersihan' };
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
-      .setTitle('Log Book ENG')
+      .setTitle('Engineering Department Log Book — 1O1 Style Yogyakarta Malioboro')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
-// ---------- AUTH ----------
+// ---------- AUTH & SESSION ----------
 function hash_(userId, password) {
   const bytes = Utilities.computeDigest(
     Utilities.DigestAlgorithm.SHA_256, userId + ':' + password, Utilities.Charset.UTF_8);
@@ -54,10 +46,24 @@ function newSession_(user) {
 function getSession_(token) {
   const raw = token ? CacheService.getScriptCache().get('sess:' + token) : null;
   if (!raw) throw new Error('SESSION_EXPIRED');
-  return JSON.parse(raw);
+  const sess = JSON.parse(raw);
+
+  // Validasi status user aktif jika bukan akun admin_ce bawaan
+  if (sess.userId !== ADMIN_ID) {
+    const ss = getSS_();
+    const uRow = readTable_(ss, TABLES.users).find(function (r) {
+      return String(r.UserID).toLowerCase() === String(sess.userId).toLowerCase();
+    });
+    if (!uRow || uRow.Status !== 'Aktif') {
+      CacheService.getScriptCache().remove('sess:' + token);
+      throw new Error('SESSION_EXPIRED');
+    }
+    sess.name = uRow.Nama;
+    sess.role = uRow.Role;
+  }
+  return sess;
 }
 
-// Dipanggil browser saat login. Mengembalikan {ok, user} atau {ok:false}
 function login(userId, password) {
   userId = String(userId || '').trim();
   password = String(password || '');
@@ -85,7 +91,6 @@ function login(userId, password) {
   return { ok: true, user: u };
 }
 
-// Dipanggil browser saat halaman dibuka untuk memastikan sesi yang tersimpan masih berlaku
 function checkSession(token) {
   try {
     const s = getSession_(token);
@@ -100,7 +105,6 @@ function logout(token) {
   return true;
 }
 
-// Semua akun (termasuk admin) hanya bisa mengganti password miliknya sendiri
 function changePassword(token, oldPassword, newPassword) {
   const session = getSession_(token);
   oldPassword = String(oldPassword || '');
@@ -122,12 +126,13 @@ function changePassword(token, oldPassword, newPassword) {
     const sh = ss.getSheetByName(TABLES.users.sheet);
     if (!sh || sh.getLastRow() < 2) throw new Error('User tidak ditemukan.');
     const cols = TABLES.users.headers.length;
+    const passCol = TABLES.users.headers.indexOf('PasswordHash') + 1;
     const data = sh.getRange(2, 1, sh.getLastRow() - 1, cols).getValues();
     for (let i = 0; i < data.length; i++) {
       if (String(data[i][0]) === session.userId) {
-        const stored = String(data[i][5] || '') || hash_(session.userId, DEFAULT_USER_PASSWORD);
+        const stored = String(data[i][passCol - 1] || '') || hash_(session.userId, DEFAULT_USER_PASSWORD);
         if (hash_(session.userId, oldPassword) !== stored) throw new Error('Password lama salah.');
-        sh.getRange(i + 2, 6).setValue(hash_(session.userId, newPassword));
+        sh.getRange(i + 2, passCol).setValue(hash_(session.userId, newPassword));
         return true;
       }
     }
@@ -137,14 +142,80 @@ function changePassword(token, oldPassword, newPassword) {
   }
 }
 
-// ---------- DATA ----------
-// Dipanggil browser saat aplikasi dibuka (hash password tidak ikut dikirim)
+// Reset password user ke DEFAULT_USER_PASSWORD ("user123") — khusus Admin CE
+function resetUserPassword(token, targetUserId) {
+  const session = getSession_(token);
+  if (session.role !== 'Admin CE') throw new Error('Akses ditolak. Hanya Admin CE.');
+  targetUserId = String(targetUserId || '').trim();
+  if (!targetUserId || targetUserId.toLowerCase() === ADMIN_ID) {
+    throw new Error('User tidak valid untuk di-reset.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = getSS_();
+    const sh = ss.getSheetByName(TABLES.users.sheet);
+    if (!sh || sh.getLastRow() < 2) throw new Error('Sheet Users tidak ditemukan.');
+    const cols = TABLES.users.headers.length;
+    const passCol = TABLES.users.headers.indexOf('PasswordHash') + 1;
+    const data = sh.getRange(2, 1, sh.getLastRow() - 1, cols).getValues();
+    for (let i = 0; i < data.length; i++) {
+      if (String(data[i][0]).toLowerCase() === targetUserId.toLowerCase()) {
+        const realUid = String(data[i][0]);
+        sh.getRange(i + 2, passCol).setValue(hash_(realUid, DEFAULT_USER_PASSWORD));
+        return { ok: true, userId: realUid };
+      }
+    }
+    throw new Error('User ID tidak ditemukan.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------- DATA LOAD & DELTA SAVE ----------
 function loadAll() {
   const ss = getSS_();
   const initialized = !!ss.getSheetByName(TABLES.users.sheet);
   if (!initialized) {
     return { initialized: false, categories: [], maintenance: [], users: [], logbook: [], shiftReports: [] };
   }
+
+  // Pastikan setiap baris manual di sheet Logbook memiliki ID unik
+  const rawLogs = readTable_(ss, TABLES.logbook);
+  let assignedManualId = false;
+  const normalizedLogs = rawLogs.map(function (r, idx) {
+    let id = String(r.ID || '').trim();
+    if (!id && (r.Tanggal || r.NamaPekerjaan || r.Kategori)) {
+      const ym = String(r.Tanggal || '').replace(/-/g, '').slice(0, 6) || 'MANUAL';
+      id = 'LOG-' + ym + '-M' + (idx + 1) + '-' + Utilities.getUuid().slice(0, 4).toUpperCase();
+      assignedManualId = true;
+    }
+    return {
+      id: id,
+      date: r.Tanggal,
+      itemName: r.NamaPekerjaan,
+      category: r.Kategori,
+      userId: r.UserID,
+      status: r.Status,
+      remarks: r.Catatan,
+      shift: r.Shift,
+      material: r.Material,
+      maintenance: r.Maintenance,
+      createdBy: r.DiisiOleh
+    };
+  }).filter(function (x) { return !!x.id; });
+
+  if (assignedManualId) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      writeTable_(ss, TABLES.logbook, normalizedLogs.map(logRow_));
+    } finally {
+      lock.releaseLock();
+    }
+  }
+
   return {
     initialized: true,
     categories: readTable_(ss, TABLES.categories).map(function (r) { return r.Kategori; }).filter(Boolean),
@@ -154,19 +225,19 @@ function loadAll() {
                handOver: r.HandOver, keys: r.Kunci, clean: r.Kebersihan, updatedBy: r.DiubahOleh, updatedAt: r.DiubahPada };
     }),
     users: readTable_(ss, TABLES.users).map(function (r) {
-      return { userId: r.UserID, name: r.Nama, role: r.Role, dept: r.Departemen, status: r.Status };
-    }),
-    logbook: readTable_(ss, TABLES.logbook).map(function (r) {
       return {
-        id: r.ID, date: r.Tanggal, itemName: r.NamaPekerjaan, category: r.Kategori,
-        userId: r.UserID, status: r.Status, remarks: r.Catatan,
-        shift: r.Shift, material: r.Material, maintenance: r.Maintenance, createdBy: r.DiisiOleh
+        userId: r.UserID,
+        name: r.Nama,
+        role: r.Role,
+        empStatus: r.StatusKaryawan || 'Staff',
+        dept: r.Departemen,
+        status: r.Status
       };
-    })
+    }),
+    logbook: normalizedLogs
   };
 }
 
-// Nama dianggap sama jika hanya beda huruf besar/kecil atau spasi
 function normKey_(text) {
   return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
@@ -178,14 +249,12 @@ function logRow_(l) {
   });
 }
 
-// Dipanggil browser setiap ada perubahan data.
-// Logbook dan Maintenance digabung berdasarkan ID/nama, jadi data yang dimasukkan user lain
-// tidak hilang walaupun tampilan browser pengirim belum di-refresh.
 function saveAll(payload, token) {
   if (!payload) throw new Error('Data kosong.');
-  const categories = payload.categories || [];
-  const users = payload.users || [];
-  const logbook = payload.logbook || [];
+  const categories = payload.categories;
+  const users = payload.users;
+  // Mendukung delta upsertedLogs maupun fallback logbook jika dipanggil lama
+  const upsertedLogs = payload.upsertedLogs || payload.logbook || [];
   const maintenance = payload.maintenance || [];
   const deletedLogIds = payload.deletedLogIds || [];
   const shiftPatches = payload.shiftPatches || [];
@@ -196,25 +265,24 @@ function saveAll(payload, token) {
     const ss = getSS_();
     const createdIdx = TABLES.logbook.headers.indexOf('DiisiOleh');
     const initialized = !!ss.getSheetByName(TABLES.users.sheet);
-    // Penyimpanan pertama kali (seeding data awal) boleh tanpa sesi. Setelah itu wajib login.
-    const session = initialized ? getSession_(token) : { role: 'Admin CE' };
+    const session = initialized ? getSession_(token) : { role: 'Admin CE', userId: ADMIN_ID };
     const isAdmin = session.role === 'Admin CE';
 
-    if (isAdmin) {
+    if (isAdmin && Array.isArray(users)) {
       if (users.length === 0) throw new Error('Daftar user tidak boleh kosong.');
-      // Pertahankan hash password yang sudah ada (browser tidak pernah menerimanya)
       const hashMap = {};
-      readTable_(ss, TABLES.users).forEach(function (r) { hashMap[r.UserID] = r.PasswordHash; });
+      readTable_(ss, TABLES.users).forEach(function (r) { hashMap[String(r.UserID).toUpperCase()] = r.PasswordHash; });
 
-      writeTable_(ss, TABLES.categories, categories.map(function (c) { return [c]; }));
+      if (Array.isArray(categories)) {
+        writeTable_(ss, TABLES.categories, categories.map(function (c) { return [c]; }));
+      }
       writeTable_(ss, TABLES.users, users.map(function (u) {
-        const h = hashMap[u.userId] || hash_(u.userId, DEFAULT_USER_PASSWORD);
-        return [u.userId, u.name, u.role, u.dept || '', u.status, h];
+        const h = hashMap[String(u.userId).toUpperCase()] || hash_(u.userId, DEFAULT_USER_PASSWORD);
+        return [u.userId, u.name, u.role, u.empStatus || 'Staff', u.dept || '', u.status, h];
       }));
     }
-    // Akun biasa: perubahan Users dan Categories diabaikan
 
-    // Maintenance: semua user boleh menambah, tidak boleh duplikat
+    // Maintenance: merge unik tanpa menghapus milik user lain
     const mItems = readTable_(ss, TABLES.maintenance).map(function (r) { return r.Maintenance; }).filter(Boolean);
     const mKeys = {};
     mItems.forEach(function (m) { mKeys[normKey_(m)] = true; });
@@ -225,31 +293,36 @@ function saveAll(payload, token) {
     });
     writeTable_(ss, TABLES.maintenance, mItems.map(function (m) { return [m]; }));
 
-    // Logbook: gabungkan berdasarkan ID. Hanya admin yang boleh menghapus.
+    // Logbook: baca kondisi terbaru di sheet, terapkan hanya upsertedLogs & deletedLogIds
     const byId = {};
     const order = [];
-    readTable_(ss, TABLES.logbook).forEach(function (r) {
+    readTable_(ss, TABLES.logbook).forEach(function (r, idx) {
       const row = TABLES.logbook.headers.map(function (h) { return r[h]; });
+      if (!row[0] && (row[1] || row[2] || row[3])) {
+        const ym = String(row[1] || '').replace(/-/g, '').slice(0, 6) || 'MANUAL';
+        row[0] = 'LOG-' + ym + '-M' + (idx + 1) + '-' + Utilities.getUuid().slice(0, 4).toUpperCase();
+      }
       if (!row[0]) return;
       if (!(row[0] in byId)) order.push(row[0]);
       byId[row[0]] = row;
     });
-    logbook.forEach(function (l) {
+
+    upsertedLogs.forEach(function (l) {
       const row = logRow_(l);
       if (!row[0]) return;
       const prev = byId[row[0]];
-      // DiisiOleh dicatat server dari akun yang login. Tidak bisa diisi atau diubah dari browser.
-      row[createdIdx] = prev ? (prev[createdIdx] || '') : (session.userId || '');
+      row[createdIdx] = prev ? (prev[createdIdx] || row[createdIdx] || '') : (session.userId || '');
       if (!prev) order.push(row[0]);
       byId[row[0]] = row;
     });
+
     if (isAdmin) {
       deletedLogIds.forEach(function (id) { delete byId[String(id)]; });
     }
+
     writeTable_(ss, TABLES.logbook, order.filter(function (id) { return byId[id]; }).map(function (id) { return byId[id]; }));
 
-    // Serah terima shift: hanya kolom yang diubah yang ditimpa, jadi isian akun lain pada
-    // shift yang sama tidak hilang. Semua akun boleh mengisi.
+    // Serah terima shift (patch per kolom)
     if (shiftPatches.length) {
       const recs = {};
       const shiftOrder = [];
@@ -286,13 +359,7 @@ function saveAll(payload, token) {
   return true;
 }
 
-// ---------- UTILITAS ADMIN (dijalankan manual dari editor Apps Script) ----------
-/**
- * Menambahkan user dan kategori awal yang BELUM ada ke spreadsheet yang sudah terisi.
- * Data yang sudah ada tidak dihapus dan tidak ditimpa.
- * Cara pakai: buka editor Apps Script, pilih fungsi "tambahDataAwal", klik Run.
- * Setelah itu muat ulang aplikasinya.
- */
+// ---------- UTILITAS ADMIN ----------
 function tambahDataAwal() {
   const defaultUsers = [
     ['TOTOK',  'Totok',  'Admin CE',   'Chief Engineer'],
@@ -314,23 +381,21 @@ function tambahDataAwal() {
       throw new Error('Sheet Users belum ada. Buka aplikasinya sekali dulu agar data awal dibuat.');
     }
 
-    // Users
     const existingUsers = readTable_(ss, TABLES.users);
     const have = {};
     existingUsers.forEach(function (r) { have[String(r.UserID).toUpperCase()] = true; });
     const userRows = existingUsers.map(function (r) {
-      return [r.UserID, r.Nama, r.Role, r.Departemen, r.Status, r.PasswordHash];
+      return [r.UserID, r.Nama, r.Role, r.StatusKaryawan || 'Staff', r.Departemen, r.Status, r.PasswordHash];
     });
     let addedUsers = 0;
     defaultUsers.forEach(function (d) {
       if (!have[d[0]]) {
-        userRows.push([d[0], d[1], d[2], d[3], 'Aktif', hash_(d[0], DEFAULT_USER_PASSWORD)]);
+        userRows.push([d[0], d[1], d[2], 'Staff', d[3], 'Aktif', hash_(d[0], DEFAULT_USER_PASSWORD)]);
         addedUsers++;
       }
     });
     writeTable_(ss, TABLES.users, userRows);
 
-    // Kategori
     const existingCats = readTable_(ss, TABLES.categories).map(function (r) { return r.Kategori; }).filter(Boolean);
     const haveCat = {};
     existingCats.forEach(function (c) { haveCat[c.toLowerCase()] = true; });
@@ -347,19 +412,18 @@ function tambahDataAwal() {
   }
 }
 
-// ---------- helper ----------
+// ---------- HELPER ----------
 function getSS_() {
-  let ss = SpreadsheetApp.getActiveSpreadsheet();   // jika script dibuat dari dalam Google Sheet
+  let ss = SpreadsheetApp.getActiveSpreadsheet();
   if (ss) return ss;
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('SPREADSHEET_ID');
   if (id) return SpreadsheetApp.openById(id);
-  ss = SpreadsheetApp.create('Database Log Book ENG'); // jika script berdiri sendiri
+  ss = SpreadsheetApp.create('Database Log Book ENG');
   props.setProperty('SPREADSHEET_ID', ss.getId());
   return ss;
 }
 
-// Judul kolom yang tampil di Spreadsheet. Nama internal (headers) tetap dipakai di kode.
 function labelOf_(table, h) {
   return (table.labels && table.labels[h]) || h;
 }
@@ -368,16 +432,13 @@ function readTable_(ss, table) {
   const sh = ss.getSheetByName(table.sheet);
   if (!sh || sh.getLastRow() < 2) return [];
   const cols = Math.max(sh.getLastColumn(), table.headers.length);
-  // Kolom dicari berdasarkan nama di baris judul. Dengan begitu sheet lama yang masih punya kolom
-  // yang sudah tidak dipakai (misalnya Prioritas) tetap terbaca benar dan akan dirapikan saat disimpan.
   const head = sh.getRange(1, 1, 1, cols).getValues()[0].map(function (h) { return String(h).trim(); });
-  // Judul baru (mis. PIC) dicari dulu, lalu judul lama (mis. UserID) agar sheet lama tetap terbaca
   let idx = table.headers.map(function (h) {
     const i = head.indexOf(labelOf_(table, h));
     return i < 0 ? head.indexOf(h) : i;
   });
   if (idx.every(function (i) { return i < 0; })) {
-    idx = table.headers.map(function (h, i) { return i; }); // judul tidak dikenali: pakai urutan kolom
+    idx = table.headers.map(function (h, i) { return i; });
   }
   const values = sh.getRange(2, 1, sh.getLastRow() - 1, cols).getValues();
   return values.map(function (row) {
@@ -393,7 +454,6 @@ function writeTable_(ss, table, rows) {
   const cols = table.headers.length;
 
   sh.clearContents();
-  // Format teks supaya tanggal tidak berubah jadi Date dan isi "=..." tidak jadi rumus
   sh.getRange(1, 1, Math.max(sh.getMaxRows(), rows.length + 1), cols).setNumberFormat('@');
 
   const all = [table.headers.map(function (h) { return labelOf_(table, h); })].concat(rows.map(function (r) {

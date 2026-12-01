@@ -1,28 +1,35 @@
 # Patch Notes
 
-Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal dan jam adalah waktu permintaan perubahan (prompt) diajukan, zona waktu WIB.
+Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah waktu permintaan perubahan diajukan.
 
-> Isi kolom **Jam** sesuai waktu prompt masing-masing. Tanggal v1.1.0 sampai v1.4.1 diisi 8 November 2026 dan v1.5.0 sampai v1.5.3 diisi 16 November 2026 sebagai perkiraan, silakan sesuaikan. Tanggal v1.5.4 sampai v1.5.7 diisi 27 November 2026 dan v1.6.0 diisi 30 November 2026, juga sebagai perkiraan. Nomor versi hanya pelabelan untuk merangkum perubahan.
 
-| Versi | Tanggal | Jam | Ringkasan |
+| Versi | Tanggal| Ringkasan |
 |---|---|---|---|
-| v1.6.0 | 2026-11-30 | __:__ WIB | Login tidak masuk otomatis, menu Serah Terima Shift, export format template Excel dan CSV |
-| v1.5.7 | 2026-11-27 | __:__ WIB | Judul kolom PIC dan Diisi Oleh di sheet Logbook, judul kartu Report |
-| v1.5.6 | 2026-11-27 | __:__ WIB | Tombol mata password, Report per bulan atau per tahun, User ID tak peka huruf besar-kecil |
-| v1.5.5 | 2026-11-27 | __:__ WIB | Kolom Prioritas (High, Medium, Low) dihapus |
-| v1.5.4 | 2026-11-27 | __:__ WIB | Penerapan panduan modern web: dialog bawaan, form login, area sentuh |
-| v1.5.3 | 2026-11-16 | __:__ WIB | Label prioritas diganti ke bahasa Inggris |
-| v1.5.2 | 2026-11-16 | __:__ WIB | Tata letak filter di hape dirapikan |
-| v1.5.1 | 2026-11-16 | __:__ WIB | Kolom Diisi Oleh di Kelola Logbook |
-| v1.5.0 | 2026-11-16 | __:__ WIB | Filter shift dan tanggal, Maintenance, CSV kolom PIC, tombol Refresh, penggabungan data multi-user |
-| v1.4.1 | 2026-11-08 | __:__ WIB | Fungsi tambah user dan kategori awal untuk spreadsheet yang sudah terisi |
-| v1.4.0 | 2026-11-08 | __:__ WIB | Akses Chief Engineer, optimasi mobile, kredit pembuat |
-| v1.3.0 | 2026-11-08 | __:__ WIB | Penyesuaian dengan logbook manual |
-| v1.2.0 | 2026-11-08 | __:__ WIB | Perbaikan akses akun biasa, login server, ganti password |
-| v1.1.0 | 2026-11-08 | __:__ WIB | Admin bisa mengubah dan menambah kategori |
+| v1.7.0 | 2026-11-30 | Pemisahan Status Karyawan & Akun, Pengelompokan Shift & Warna Pembeda, Dropdown List per Tanggal di Kelola Logbook |
+| v1.6.0 | 2026-11-30 | Login tidak masuk otomatis, menu Serah Terima Shift, export format template Excel dan CSV |
+| v1.5.7 | 2026-11-27 | Judul kolom PIC dan Diisi Oleh di sheet Logbook, judul kartu Report |
+| v1.5.6 | 2026-11-27 | Tombol mata password, Report per bulan atau per tahun, User ID tak peka huruf besar-kecil |
+| v1.5.5 | 2026-11-27 | Kolom Prioritas (High, Medium, Low) dihapus |
+| v1.5.4 | 2026-11-27 | Penerapan panduan modern web: dialog bawaan, form login, area sentuh |
+| v1.5.3 | 2026-11-16 | Label prioritas diganti ke bahasa Inggris |
+| v1.5.2 | 2026-11-16 | Tata letak filter di hape dirapikan |
+| v1.5.1 | 2026-11-16 | Kolom Diisi Oleh di Kelola Logbook |
+| v1.5.0 | 2026-11-16 | Filter shift dan tanggal, Maintenance, CSV kolom PIC, tombol Refresh, penggabungan data multi-user |
+| v1.4.1 | 2026-11-08 | Fungsi tambah user dan kategori awal untuk spreadsheet yang sudah terisi |
+| v1.4.0 | 2026-11-08 | Akses Chief Engineer, optimasi mobile, kredit pembuat |
+| v1.3.0 | 2026-11-08 | Penyesuaian dengan logbook manual |
+| v1.2.0 | 2026-11-08 | Perbaikan akses akun biasa, login server, ganti password |
+| v1.1.0 | 2026-11-08 | Admin bisa mengubah dan menambah kategori |
 | v1.0.0 | - | - | Versi awal (dasar kode yang diunggah) |
 
 ---
+
+## v1.7.0 (2026-12-01)
+
+- Pemisahan Status Karyawan & Status Akun: Memisahkan status kepegawaian (Staff, Casual, Daily worker, Training) dari kolom Role ke field/kolom tersendiri (Status Karyawan), memperjelas label Status Akun (Aktif / Non-Aktif), serta menyinkronkan penyimpanan dan pembacaannya pada sheet Users di Code.gs.
+- Pengelompokan & Dropdown List per Tanggal di Kelola Logbook: Mengelompokkan daftar logbook per tanggal dengan header tanggal yang dapat dibuka-tutup (expand/collapse) pada tampilan tabel maupun kartu HP, lengkap dengan jumlah log dan ringkasan shift per tanggal sambil mempertahankan warna pembeda tiap shift.
+- Pengelompokan Shift & Warna Pembeda: Menambahkan pembeda visual warna per shift pada tampilan logbook agar lebih mudah dipindai.
+
 
 ## v1.6.0
 
