@@ -359,7 +359,10 @@
                                     <select id="reportYear" onchange="renderSummaryReport()" class="w-full bg-slate-800 text-white border border-slate-700 rounded-lg text-xs py-1.5 px-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
                                 </div>
                                 <button type="button" onclick="downloadReportSummaryCsv()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
-                                    <i class="fa-solid fa-file-arrow-down"></i><span>Download Report</span>
+                                    <i class="fa-solid fa-file-csv"></i><span>Download CSV</span>
+                                </button>
+                                <button type="button" onclick="downloadReportSummaryPdf()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-file-pdf"></i><span>Download PDF</span>
                                 </button>
                             </div>
                         </div>
@@ -2919,6 +2922,144 @@
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast(`Report (${filteredData.length} data) berhasil di-download.`, 'success');
+        }
+
+        function buildReportBarsHtml(entries, total, colorClass, emptyText) {
+            if (!entries.length) {
+                return `<p style="color:#94a3b8;font-style:italic;font-size:11px;margin:0;">${escapeHtml(emptyText)}</p>`;
+            }
+            const maxVal = Math.max(...entries.map(([, v]) => v), 1);
+            return entries.map(([label, val]) => {
+                const pctOfTotal = total > 0 ? Math.round((val / total) * 100) : 0;
+                const barWidth = Math.max(4, Math.round((val / maxVal) * 100));
+                return `
+                    <div style="margin-bottom:8px;">
+                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:#334155;margin-bottom:3px;">
+                            <span>${escapeHtml(label)}</span>
+                            <span>${val} (${pctOfTotal}%)</span>
+                        </div>
+                        <div style="width:100%;background:#f1f5f9;border-radius:999px;height:8px;overflow:hidden;">
+                            <div style="width:${barWidth}%;height:8px;border-radius:999px;background:${colorClass};"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function downloadReportSummaryPdf() {
+            const selectedMonth = document.getElementById('reportMonth').value;
+            const selectedYear = document.getElementById('reportYear').value;
+            const byMonth = reportMode === 'month';
+
+            const filteredData = logbook.filter(item => {
+                if (!item.date) return false;
+                const [year, month] = item.date.split('-');
+                return year === selectedYear && (!byMonth || month === selectedMonth);
+            });
+
+            if (filteredData.length === 0) {
+                showToast('Tidak ada data report pada periode ini untuk di-download PDF.', 'error');
+                return;
+            }
+
+            const periodText = byMonth
+                ? `${MONTHS_FULL[parseInt(selectedMonth, 10) - 1]} ${selectedYear}`
+                : `Tahun ${selectedYear}`;
+
+            const total = filteredData.length;
+            const completed = filteredData.filter(i => i.status === 'Done').length;
+            const belumJalan = filteredData.filter(i => i.status === 'Pending' || i.status === 'Not Started').length;
+            const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            const catMap = {};
+            const mMap = {};
+            const picMap = {};
+            filteredData.forEach(i => {
+                if (i.category) catMap[i.category] = (catMap[i.category] || 0) + 1;
+                if (i.maintenance) mMap[i.maintenance] = (mMap[i.maintenance] || 0) + 1;
+                const off = getShiftOfficerSummary(i.date, i.shift);
+                const picLabel = off.name || (i.userId ? resolvePersonLabel(i.userId) : 'Belum Tercatat');
+                picMap[picLabel] = (picMap[picLabel] || 0) + 1;
+            });
+
+            const statusEntries = STATUS_LIST.map(st => [st, filteredData.filter(i => i.status === st).length]);
+            const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+            const maintEntries = Object.entries(mMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
+            const picEntries = Object.entries(picMap).sort((a, b) => b[1] - a[1]);
+
+            const topCatEntry = catEntries[0] || ['-', 0];
+
+            const printWin = window.open('', '_blank');
+            if (!printWin) {
+                showToast('Pop-up diblokir browser. Izinkan pop-up untuk mengunduh PDF.', 'error');
+                return;
+            }
+
+            printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Report Logbook - ${escapeHtml(periodText)}</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #1e293b; margin: 24px; }
+        h1 { font-size: 18px; margin: 0 0 4px 0; }
+        .sub { font-size: 12px; color: #64748b; margin-bottom: 16px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+        .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }
+        .kpi-lbl { font-size: 10px; text-transform: uppercase; color: #475569; font-weight: bold; }
+        .kpi-val { font-size: 20px; font-weight: bold; margin-top: 4px; color: #0f172a; }
+        .chart-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
+        .card-title { font-size: 11px; font-weight: bold; text-transform: uppercase; color: #334155; margin-bottom: 10px; }
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        @media print {
+            body { margin: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Laporan &amp; Analisa Logbook — Engineering Dept</h1>
+    <div class="sub">1O1 Style Yogyakarta Malioboro &bull; Periode: ${escapeHtml(periodText)} &bull; Total ${total} Log</div>
+
+    <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Total Log</div><div class="kpi-val">${total}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Penyelesaian</div><div class="kpi-val">${rate}%</div></div>
+        <div class="kpi"><div class="kpi-lbl">Belum Selesai</div><div class="kpi-val">${belumJalan}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Kategori Utama</div><div class="kpi-val">${escapeHtml(topCatEntry[0])} (${topCatEntry[1]})</div></div>
+    </div>
+
+    <div class="chart-grid">
+        <div class="card">
+            <div class="card-title">Distribusi Status</div>
+            ${buildReportBarsHtml(statusEntries, total, '#2563eb', 'Tidak ada data status.')}
+        </div>
+        <div class="card">
+            <div class="card-title">Breakdown per Kategori</div>
+            ${buildReportBarsHtml(catEntries, total, '#4f46e5', 'Tidak ada data kategori.')}
+        </div>
+        <div class="card">
+            <div class="card-title">Maintenance Trend (Top 10)</div>
+            ${buildReportBarsHtml(maintEntries, total, '#0d9488', 'Belum ada data maintenance.')}
+        </div>
+        <div class="card">
+            <div class="card-title">Kontribusi per Petugas Shift</div>
+            ${buildReportBarsHtml(picEntries, total, '#d97706', 'Tidak ada data petugas shift.')}
+        </div>
+    </div>
+
+    <script>
+        window.onload = function () {
+            setTimeout(function () {
+                window.print();
+            }, 250);
+        };
+    <\/script>
+</body>
+</html>`);
+            printWin.document.close();
+            showToast('Jendela cetak PDF dibuka. Pilih "Save as PDF" untuk menyimpan.', 'success');
         }
     </script>
 </body>

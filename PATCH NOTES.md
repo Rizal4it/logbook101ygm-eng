@@ -4,6 +4,7 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| v1.9.0 | 2026-12-03 | Tombol Download PDF dengan grafik di menu Report & pemaksaan warna saat cetak |
 | v1.8.0 | 2026-12-01 | Pemisahan tipe lokasi Room & Public Area (PA), rekap status Room vs PA di Report, dan unduhan CSV laporan |
 | v1.7.0 | 2026-12-01 | Pemisahan Status Karyawan & Akun, Pengelompokan Shift & Warna Pembeda, Dropdown List per Tanggal di Kelola Logbook |
 | v1.6.0 | 2026-11-30 | Login tidak masuk otomatis, menu Serah Terima Shift, export format template Excel dan CSV |
@@ -24,6 +25,14 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 
 ---
 
+## v1.9.0
+
+**Tanggal:** 2026-12-03 **Jam:** 09:44 WIB
+
+- **Tombol Download PDF di menu Report:** Menambahkan tombol **Download PDF** di samping **Download CSV** pada menu *Report* untuk membuka tampilan cetak PDF sesuai periode bulan atau tahun yang dipilih.
+- **Grafik batang pada laporan PDF:** Menampilkan visualisasi grafik batang untuk *Distribusi Status*, *Breakdown per Kategori*, *Maintenance Trend (Top 10)*, dan *Kontribusi per Petugas Shift* beserta ringkasan KPI utama.
+- **Warna latar & grafik tetap tampil saat cetak:** Menambahkan `-webkit-print-color-adjust: exact` dan `print-color-adjust: exact` agar warna *bar* grafik dan elemen latar tidak hilang pada pratinjau cetak / *Save as PDF*.
+
 ## v1.8.0 (2026-12-01)
 
 - Pemisahan tipe lokasi Room & Public Area (PA): Menambahkan pilihan tipe lokasi (**Room** vs **PA**) di form logbook dengan saran lokasi dinamis (nomor kamar untuk Room; area seperti Genset, Pool, GWT, STP, Lobby, Restoran, Rooftop, Koridor untuk PA).
@@ -38,7 +47,7 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 
 ## v1.6.0
 
-**Tanggal:** 2026-11-30 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-30  
 
 ### Login tidak lagi masuk otomatis
 - Penyebabnya: sesi login disimpan permanen di browser (`localStorage`) dan dipulihkan tanpa pemeriksaan, sehingga setelah deploy baru aplikasi langsung masuk sendiri.
@@ -64,7 +73,7 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 
 ## v1.5.7
 
-**Tanggal:** 2026-11-27 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-27  
 
 - Judul kolom di sheet **Logbook** pada Spreadsheet diganti agar mudah dibaca: `UserID` menjadi **PIC**, `DiisiOleh` menjadi **Diisi Oleh**, dan `NamaPekerjaan` menjadi **Deskripsi Pekerjaan**. Isi kolom PIC dan Diisi Oleh tetap User ID karena dipakai sebagai kunci tetap.
 - Sheet lama dengan judul lama tetap terbaca. Judulnya dirapikan otomatis pada penyimpanan berikutnya.
@@ -73,7 +82,7 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 
 ## v1.5.6
 
-**Tanggal:** 2026-11-27 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-27  
 
 ### Tombol mata di kolom password
 - Halaman login dan dialog ganti password kini punya tombol mata untuk menampilkan atau menyembunyikan password, agar mudah memeriksa salah ketik.
@@ -94,7 +103,7 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 
 ## v1.5.5
 
-**Tanggal:** 2026-11-27 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-27  
 
 - **Prioritas (High, Medium, Low) dihapus** dari form log, tabel, kartu hape, laporan (bagian jumlah High/Medium/Low), dan export CSV. Judul kartu laporan menjadi "Distribusi Status".
 - Kolom `Prioritas` dihapus dari sheet Logbook. Sheet lama dirapikan otomatis pada penyimpanan berikutnya, dan nilai prioritas lama ikut terhapus.
@@ -103,7 +112,7 @@ Riwayat perubahan Log Book ENG, diurutkan dari yang terbaru. Tanggal adalah wakt
 
 ## v1.5.4
 
-**Tanggal:** 2026-11-27 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-27  
 
 Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan fitur dan `Code.gs` tidak berubah.
 
@@ -133,14 +142,14 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 
 ## v1.5.3
 
-**Tanggal:** 2026-11-16 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-16  
 
 - Nilai prioritas diganti dari Tinggi, Sedang, Rendah menjadi **High, Medium, Low** di form, tabel, kartu, laporan, dan data contoh.
 - Data lama otomatis diterjemahkan saat dimuat. Nilai di spreadsheet ikut berubah pada penyimpanan berikutnya.
 
 ## v1.5.2
 
-**Tanggal:** 2026-11-16 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-16  
 
 ### Filter Kelola Logbook di hape
 - Kolom pencarian dan tombol **Filter** kini berada dalam satu baris. Filter lainnya (Kategori, Status, Shift, rentang tanggal) dilipat dan dibuka lewat tombol itu.
@@ -156,7 +165,7 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 
 ## v1.5.1
 
-**Tanggal:** 2026-11-16 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-16  
 
 - Ditambahkan kolom **Diisi Oleh** di Kelola Logbook (kolom tabel di layar besar dan baris "Diisi oleh" di kartu hape) yang menampilkan nama akun yang menginput log.
 - Nilai ini dicatat otomatis oleh server dari akun yang sedang login, tidak muncul di form, dan tidak bisa diubah. Log yang diedit orang lain tetap menampilkan pengisi aslinya.
@@ -166,7 +175,7 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 
 ## v1.5.0
 
-**Tanggal:** 2026-11-16 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-16  
 
 ### Permintaan revisi
 - **Filter di Kelola Logbook:** ditambah filter Shift dan rentang tanggal (Dari dan Sampai), serta tombol Reset untuk mengosongkan semua filter.
@@ -190,14 +199,14 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 
 ## v1.4.1
 
-**Tanggal:** 2026-11-08 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-08  
 
 - Ditambahkan fungsi `tambahDataAwal()` di `Code.gs`. Fungsi ini menambahkan user awal (TOTOK, ASEP, dan enam Technician) serta enam kategori awal yang belum ada di spreadsheet yang sudah terisi, tanpa menghapus atau menimpa data yang ada.
 - Latar belakang: data awal di `Index.html` hanya dipakai saat spreadsheet masih kosong, sehingga spreadsheet lama tetap menampilkan user dan kategori contoh.
 
 ## v1.4.0
 
-**Tanggal:** 2026-11-08 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-08  
 
 ### Akses
 - Pak Totok sekarang berperan **Admin CE** (Chief Engineer) dengan fitur yang sama seperti admin.
@@ -224,7 +233,7 @@ Penerapan panduan `modern-web-guidance` pada `Index.html`. Tidak ada perubahan f
 
 ## v1.3.0
 
-**Tanggal:** 2026-11-08 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-08  
 
 Aplikasi disesuaikan dengan logbook manual (Google Sheets) yang sebelumnya dipakai tim. Rekaman ide Pak Totok tidak dipakai, perubahan hanya mengikuti logbook manual.
 
@@ -255,7 +264,7 @@ Aplikasi disesuaikan dengan logbook manual (Google Sheets) yang sebelumnya dipak
 
 ## v1.2.0
 
-**Tanggal:** 2026-11-08 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-08  
 
 ### Perbaikan bug
 - Tab **Manajemen User** sebelumnya muncul kembali untuk akun biasa karena fungsi pindah tab menimpa class `hidden`. Sekarang pembatasan diterapkan ulang setiap pindah tab.
@@ -275,7 +284,7 @@ Aplikasi disesuaikan dengan logbook manual (Google Sheets) yang sebelumnya dipak
 
 ## v1.1.0
 
-**Tanggal:** 2026-11-08 **Jam:** __:__ WIB
+**Tanggal:** 2026-11-08  
 
 ### Kategori
 - Admin bisa **mengubah nama kategori** lewat tombol pensil. Log yang memakai kategori lama ikut diperbarui otomatis.
