@@ -4,6 +4,20 @@ Aplikasi web untuk mencatat logbook harian Departemen Engineering hotel. Dibangu
 
 Aplikasi ini dibuat untuk menggantikan logbook manual di Google Sheets yang sebelumnya dipakai tim, yaitu satu sheet per hari dengan kolom Activity, Field, Status, Material Used, dan Notes.
 
+```mermaid
+flowchart TD
+    A["Buka aplikasi<br/>lewat browser"] --> B["Login<br/>User ID + Password"]
+    B --> C{"Mau apa?"}
+    C -->|"Catat pekerjaan"| D["Isi Logbook<br/>aktivitas, status, material"]
+    C -->|"Serah terima"| E["Isi Serah Terima Shift<br/>Name, SPV, Tools, dll"]
+    C -->|"Lihat rekap"| F["Buka Laporan<br/>per Bulan / per Tahun"]
+    D --> G["Simpan"]
+    E --> G
+    G --> H["Data masuk ke<br/>Google Spreadsheet"]
+    F --> H
+    H --> I["Tekan Refresh<br/>untuk lihat data user lain"]
+```
+
 ## Fitur
 
 **Logbook**
@@ -82,6 +96,54 @@ Sheet dibuat otomatis saat data pertama kali disimpan, tidak perlu setup manual.
 
 Kolom PIC dan Diisi Oleh di sheet Logbook berisi User ID (misalnya ROSID) karena User ID dipakai sebagai kunci tetap. Nama lengkap tampil di aplikasi dan pada file export CSV.
 
+```mermaid
+erDiagram
+    USERS ||--o{ LOGBOOK : "mengisi (Diisi Oleh)"
+    USERS ||--o{ SERAHTERIMASHIFT : "mengubah"
+    CATEGORIES ||--o{ LOGBOOK : "mengelompokkan"
+    MAINTENANCE ||--o{ LOGBOOK : "objek pekerjaan"
+
+    USERS {
+        string UserID
+        string Nama
+        string Role
+        string Departemen
+        string Status
+        string PasswordHash
+    }
+    CATEGORIES {
+        string Kategori
+    }
+    MAINTENANCE {
+        string Maintenance
+    }
+    LOGBOOK {
+        string ID
+        date Tanggal
+        string DeskripsiPekerjaan
+        string Kategori
+        string PIC
+        string Status
+        string Shift
+        string Material
+        string Maintenance
+        string DiisiOleh
+    }
+    SERAHTERIMASHIFT {
+        string KunciData
+        date Tanggal
+        string Shift
+        string Name
+        string SPV
+        string Tools
+        string HandOverTo
+        string KunciOperasional
+        string Kebersihan
+        string DiubahOleh
+        string DiubahPada
+    }
+```
+
 ## Hak akses
 
 Hanya role **Admin CE** yang dianggap admin. Role lain (Supervisor, Technician, Senior Engineer, Inspector) diperlakukan sebagai akun biasa.
@@ -97,6 +159,17 @@ Hanya role **Admin CE** yang dianggap admin. Role lain (Supervisor, Technician, 
 | Tambah item Maintenance | Ya | Ya |
 | Mengisi serah terima shift | Ya | Ya |
 | Ganti password sendiri | Ya | Ya |
+
+```mermaid
+flowchart TD
+    LOGIN["Login berhasil"] --> ROLE{"Role akun?"}
+    ROLE -->|"Admin CE"| ADMIN["Bisa semua:<br/>lihat, tambah, edit, HAPUS log<br/>kelola kategori<br/>manajemen user<br/>isi serah terima<br/>ganti password sendiri"]
+    ROLE -->|"Supervisor / Technician /<br/>Senior Engineer / Inspector"| USER["Bisa:<br/>lihat, tambah, edit log<br/>isi serah terima<br/>tambah item Maintenance<br/>ganti password sendiri"]
+    ADMIN --> BLOCK1["Tidak bisa hapus log<br/>atau kelola user"]
+    USER --> BLOCK2["Tidak bisa hapus log<br/>atau kelola kategori"]
+    style BLOCK1 fill:#fff0f0,stroke:#d33
+    style BLOCK2 fill:#fff0f0,stroke:#d33
+```
 
 Catatan: perubahan User dan Kategori serta penghapusan log dari akun biasa ditolak oleh server, bukan hanya disembunyikan di tampilan.
 
@@ -114,6 +187,27 @@ Catatan: perubahan User dan Kategori serta penghapusan log dari akun biasa ditol
 Jika skrip berdiri sendiri (tidak dibuat dari Google Sheet), spreadsheet bernama **Database Log Book ENG** dibuat otomatis dan ID-nya disimpan di Script Properties.
 
 **Memperbarui aplikasi:** ubah kode, lalu pilih **Deploy > Manage deployments**, klik ikon pensil, dan pilih **New version**.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Pengguna
+    participant UI as Aplikasi di Browser
+    participant GS as Server Apps Script
+    participant DB as Google Spreadsheet
+
+    User->>UI: Isi User ID & Password
+    UI->>GS: login(userId, password)
+    GS->>DB: Cek user & hash password
+    GS-->>UI: Kirim token sesi (6 jam)
+
+    User->>UI: Isi Logbook / Serah Terima Shift
+    UI->>GS: saveAll(payload, token)
+    GS->>GS: Validasi token & role di server
+    GS->>DB: Simpan data (gabung, tidak menimpa)
+    DB-->>GS: Tersimpan
+    GS-->>UI: Sukses
+```
 
 ## Akun default
 
@@ -137,6 +231,27 @@ Akun `admin_ce` terpisah dari daftar user, sehingga tetap bisa dipakai walaupun 
 - Kolom Diisi Oleh dicatat oleh server dari sesi login saat log pertama kali disimpan. Nilainya tidak bisa diisi atau diubah dari browser, termasuk saat log diedit orang lain. Log lama sebelum fitur ini menampilkan tanda strip.
 - Jika sesi habis, aplikasi otomatis meminta login ulang.
 - Password `admin_ce` yang sudah diganti disimpan sebagai hash di Script Properties.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Pengguna
+    participant UI as Aplikasi di Browser
+    participant GS as Server Apps Script
+    participant DB as Google Spreadsheet
+
+    User->>UI: Isi User ID & Password
+    UI->>GS: login(userId, password)
+    GS->>DB: Cek user & hash password
+    GS-->>UI: Kirim token sesi (6 jam)
+
+    User->>UI: Isi Logbook / Serah Terima Shift
+    UI->>GS: saveAll(payload, token)
+    GS->>GS: Validasi token & role di server
+    GS->>DB: Simpan data (gabung, tidak menimpa)
+    DB-->>GS: Tersimpan
+    GS-->>UI: Sukses
+```
 
 ## Reset password
 
