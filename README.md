@@ -167,8 +167,8 @@ flowchart TD
     ROLE -->|"Supervisor / Technician /<br/>Senior Engineer / Inspector"| USER["Bisa:<br/>lihat, tambah, edit log<br/>isi serah terima<br/>tambah item Maintenance<br/>ganti password sendiri"]
     ADMIN --> BLOCK1["Tidak bisa hapus log<br/>atau kelola user"]
     USER --> BLOCK2["Tidak bisa hapus log<br/>atau kelola kategori"]
-    style BLOCK1 fill:#fff0f0,stroke:#d33
-    style BLOCK2 fill:#fff0f0,stroke:#d33
+    style BLOCK1 fill:#f5f5f5,stroke:#d33
+    style BLOCK2 fill:#f5f5f5,stroke:#d33
 ```
 
 Catatan: perubahan User dan Kategori serta penghapusan log dari akun biasa ditolak oleh server, bukan hanya disembunyikan di tampilan.
@@ -187,27 +187,6 @@ Catatan: perubahan User dan Kategori serta penghapusan log dari akun biasa ditol
 Jika skrip berdiri sendiri (tidak dibuat dari Google Sheet), spreadsheet bernama **Database Log Book ENG** dibuat otomatis dan ID-nya disimpan di Script Properties.
 
 **Memperbarui aplikasi:** ubah kode, lalu pilih **Deploy > Manage deployments**, klik ikon pensil, dan pilih **New version**.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as Pengguna
-    participant UI as Aplikasi di Browser
-    participant GS as Server Apps Script
-    participant DB as Google Spreadsheet
-
-    User->>UI: Isi User ID & Password
-    UI->>GS: login(userId, password)
-    GS->>DB: Cek user & hash password
-    GS-->>UI: Kirim token sesi (6 jam)
-
-    User->>UI: Isi Logbook / Serah Terima Shift
-    UI->>GS: saveAll(payload, token)
-    GS->>GS: Validasi token & role di server
-    GS->>DB: Simpan data (gabung, tidak menimpa)
-    DB-->>GS: Tersimpan
-    GS-->>UI: Sukses
-```
 
 ## Akun default
 
